@@ -1,0 +1,239 @@
+/* ==========================================================
+🎮 SECCIÓN DE JUEGOS EDUCATIVOS - PORTAL SIMÓN
+Versión 2025.10 — Integración con buscador, select y chips
+========================================================== */
+
+:root {
+  --color-primario: #6a4cff;
+  --color-secundario: #4a2cc4;
+  --color-acento: #ffca28;
+  --color-fondo: #f7f7ff;
+  --color-texto: #333;
+  --sombra-suave: 0 3px 12px rgba(0, 0, 0, 0.08);
+  --sombra-hover: 0 6px 18px rgba(0, 0, 0, 0.15);
+  --fuente: "Poppins", sans-serif;
+}
+
+/* ================= HEADER ================= */
+header {
+  background: linear-gradient(90deg, var(--color-primario), #8a70ff);
+  color: #fff;
+  padding: 25px;
+  text-align: center;
+  position: fixed;
+  top: 0;
+  left: 300px;
+  width: calc(100% - 340px);
+  z-index: 1000;
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+  font-family: var(--fuente);
+}
+
+header h1 {
+  font-weight: 700;
+  font-size: 1.8rem;
+  letter-spacing: 1px;
+}
+
+.logo-izquierda,
+.insignia-derecha {
+  position: absolute;
+  top: 10px;
+  width: 60px;
+  transition: transform 0.3s ease;
+}
+
+.logo-izquierda:hover,
+.insignia-derecha:hover {
+  transform: rotate(-8deg) scale(1.05);
+}
+
+.logo-izquierda { left: 20px; }
+.insignia-derecha { right: 20px; }
+
+/* ================= CONTENIDO ================= */
+main {
+  margin-top: 140px;
+  padding: 2rem;
+  background-color: var(--color-fondo);
+}
+
+/* ================= SECCIÓN DE JUEGOS ================= */
+.juegos-seccion {
+  background: #fff;
+  padding: 2.5rem;
+  border-radius: 16px;
+  box-shadow: var(--sombra-suave);
+  animation: fadeIn 0.5s ease;
+}
+
+.juegos-seccion h2 {
+  text-align: center;
+  font-size: 2rem;
+  color: var(--color-secundario);
+}
+
+.intro-text {
+  text-align: center;
+  color: #666;
+  margin: 1rem auto 2rem;
+  max-width: 700px;
+}
+
+/* ================= FILTROS ================= */
+.filtros-juegos {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.filtros-juegos input,
+.filtros-juegos select {
+  padding: 0.8rem 1rem;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-family: var(--fuente);
+  transition: 0.3s;
+}
+
+.filtros-juegos input:focus,
+.filtros-juegos select:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 6px rgba(106, 76, 255, 0.3);
+}
+
+#categoria-juego {
+  background: linear-gradient(90deg, var(--color-primario), var(--color-secundario));
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* ================= CHIPS ================= */
+.categoria-chips {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: 2rem;
+}
+
+.categoria-chip {
+  background: #ecebff;
+  color: var(--color-secundario);
+  padding: 0.6rem 1.2rem;
+  border-radius: 30px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.categoria-chip:hover {
+  background: var(--color-primario);
+  color: #fff;
+}
+
+.categoria-chip.active {
+  background: var(--color-secundario);
+  color: #fff;
+}
+
+/* ================= GRID DE JUEGOS ================= */
+.juegos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 2rem;
+  justify-content: center;
+}
+
+/* ================= TARJETAS ================= */
+.juego-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: var(--sombra-suave);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: aparecer 0.4s ease;
+}
+
+.juego-card:hover {
+  transform: translateY(-5px) scale(1.03);
+  box-shadow: var(--sombra-hover);
+}
+
+.juego-imagen {
+  width: 100px;
+  height: 100px;
+  margin-bottom: 1rem;
+  transition: transform 0.3s ease;
+}
+
+.juego-card:hover .juego-imagen {
+  transform: rotate(3deg) scale(1.08);
+}
+
+.juego-nombre {
+  color: var(--color-secundario);
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.juego-desc {
+  color: #666;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  height: 40px;
+}
+
+.btn-jugar {
+  background: linear-gradient(90deg, var(--color-primario), var(--color-secundario));
+  color: #fff;
+  border-radius: 10px;
+  padding: 0.6rem 1.2rem;
+  text-decoration: none;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.btn-jugar:hover {
+  background: linear-gradient(90deg, var(--color-secundario), var(--color-primario));
+  transform: translateY(-2px);
+}
+
+/* ================= OTROS ================= */
+.no-resultados {
+  text-align: center;
+  color: #999;
+  font-weight: 600;
+  margin-top: 2rem;
+}
+
+/* ================= ANIMACIONES ================= */
+@keyframes aparecer {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1024px) {
+  header { left: 0; width: 100%; border-radius: 0; }
+}
+
+@media (max-width: 768px) {
+  .juego-card { width: 90%; max-width: 320px; }
+  .juego-imagen { width: 120px; height: 120px; }
+}

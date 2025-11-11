@@ -1,0 +1,206 @@
+/* ==========================================================
+🕒 ESTILOS PARA HORARIO DE CLASES - SIMÓN PORTAL
+Integrado al diseño general del portal
+========================================================== */
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: #f5f7fa;
+  color: #333;
+  display: flex;
+}
+
+/* ----- Layout principal ----- */
+.portal-container {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* ----- Sidebar ----- */
+.sidebar {
+  width: 260px;
+  background: linear-gradient(180deg, #1a3d7c 0%, #153267 100%);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem 1rem;
+  box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar-logo img {
+  max-width: 130px;
+  display: block;
+  margin: 0 auto 1rem;
+}
+
+.sidebar-nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar-nav ul li {
+  margin: 1rem 0;
+}
+
+.sidebar-nav ul li a {
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  display: block;
+}
+
+.sidebar-nav ul li a:hover {
+  color: #ffd700;
+  transform: translateX(4px);
+}
+
+.sidebar-footer {
+  font-size: 0.8rem;
+  text-align: center;
+  color: #ccc;
+  margin-top: 1rem;
+}
+
+/* ----- Contenido principal ----- */
+.portal-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ----- Header ----- */
+.portal-header {
+  background: #fff;
+  padding: 2rem;
+  text-align: center;
+  border-bottom: 2px solid #ddd;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.portal-header h1 {
+  color: #1a3d7c;
+  font-size: 2.2rem;
+  margin: 0;
+}
+
+.portal-header p {
+  margin-top: 0.5rem;
+  color: #555;
+}
+
+/* ----- Sección principal ----- */
+.portal-main {
+  flex: 1;
+  padding: 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.content-box {
+  background: #fff;
+  padding: 2.5rem;
+  border-radius: 18px;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  max-width: 800px;
+  width: 100%;
+}
+
+.content-box h2 {
+  color: #1a3d7c;
+  margin-bottom: 1rem;
+  font-size: 1.6rem;
+}
+
+/* ----- Selectores ----- */
+.selector-horario {
+  margin: 1.5rem 0;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.selector-horario select,
+.selector-horario button {
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+
+.selector-horario button {
+  background-color: #1a3d7c;
+  color: white;
+  cursor: pointer;
+  border: none;
+  transition: background-color 0.2s ease;
+}
+
+.selector-horario button:hover {
+  background-color: #163266;
+}
+
+/* ----- Imagen y enlace PDF ----- */
+.horario-visual {
+  margin-top: 1.5rem;
+}
+
+.img-responsive {
+  max-width: 100%;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.btn-descargar {
+  display: inline-block;
+  margin-top: 1rem;
+  text-decoration: none;
+  font-weight: 600;
+  color: #1a3d7c;
+  transition: color 0.2s;
+}
+
+.btn-descargar:hover {
+  color: #ff9800;
+}
+
+/* ----- Footer ----- */
+.portal-footer {
+  background: #1a3d7c;
+  color: white;
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.9rem;
+  border-top: 2px solid #163266;
+}
+
+/* ----- Responsivo ----- */
+@media (max-width: 768px) {
+  .sidebar {
+    display: none;
+  }
+
+  .portal-header {
+    padding: 1.5rem;
+  }
+
+  .portal-main {
+    padding: 1rem;
+  }
+
+  .content-box {
+    padding: 1.5rem;
+  }
+
+  .selector-horario {
+    flex-direction: column;
+    align-items: center;
+  }
+}

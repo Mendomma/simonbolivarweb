@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aula Virtual - I.E. 31508 Simón Bolívar</title>
+
+  <!-- ===== Fuentes y Estilos ===== -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/index.css" />
+  <link rel="stylesheet" href="../css/aula.css" />
+
+  <!-- Favicon -->
+  <link rel="icon" href="../assets/images/escuela/logo.png" type="image/png" />
+
+  <!-- Metadatos -->
+  <meta name="description" content="Accede al Aula Virtual de la I.E. 31508 Simón Bolívar para ingresar a Simón Class y Simón Portal, plataformas educativas y administrativas.">
+  <meta name="author" content="I.E. 31508 Simón Bolívar">
+</head>
+
+<body>
+  <div class="wrapper">
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/escuela/logo.png" alt="Logo de la I.E. 31508 Simón Bolívar" loading="lazy" />
+      </div>
+
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="../index.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
+          <li><a href="colegio.html"><i class="fa-solid fa-school"></i> El Colegio</a></li>
+          <li><a href="noticias.html"><i class="fa-solid fa-newspaper"></i> Noticias</a></li>
+          <li><a href="aula.html" class="active"><i class="fa-solid fa-laptop"></i> Aula Virtual</a></li>
+          <li><a href="juegos.html"><i class="fa-solid fa-gamepad"></i> Juegos</a></li>
+          <li><a href="servicios.html"><i class="fa-solid fa-briefcase"></i> Servicios</a></li>
+          <li><a href="contacto.html"><i class="fa-solid fa-envelope"></i> Contacto</a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <small>&copy; 2025 I.E. 31508 Simón Bolívar</small>
+      </div>
+    </aside>
+
+    <!-- ========== CONTENIDO PRINCIPAL ========== -->
+    <div class="main-content">
+      <header class="header-aula">
+        <img src="../assets/images/escuela/logo1.png" alt="Logo institucional" class="logo-izquierda" loading="lazy">
+        <img src="../assets/images/escuela/insignia1.png" alt="Insignia institucional" class="insignia-derecha" loading="lazy">
+        <h1>Aula Virtual</h1>
+      </header>
+
+      <main>
+        <section class="contenido-aula fade-in">
+          <h2>Bienvenido al Aula Virtual</h2>
+          <p>Selecciona una plataforma educativa para continuar:</p>
+
+          <div class="aula-grid">
+            <!-- Simón Class -->
+            <article class="card-aula">
+              <img src="../assets/images/escuela/simon class.png" alt="Simón Class" class="aula-img" loading="lazy">
+              <h3>Simón Class</h3>
+              <p>Plataforma académica para clases, tareas, recursos digitales y juegos interactivos.</p>
+              <a href="simonclass.html" class="user-button">
+                <i class="fa-solid fa-chalkboard-user"></i> Ingresar a Simón Class
+              </a>
+            </article>
+
+            <!-- Simón Portal -->
+            <article class="card-aula">
+              <img src="../assets/images/escuela/simon portal.png" alt="Simón Portal" class="aula-img" loading="lazy">
+              <h3>Simón Portal</h3>
+              <p>Portal institucional para docentes, estudiantes, padres y administrativos.</p>
+              <a href="simonportal.html" class="user-button">
+                <i class="fa-solid fa-graduation-cap"></i> Ingresar a Simón Portal
+              </a>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer-global">
+        <p>&copy; 2025 I.E. 31508 Simón Bolívar — Todos los derechos reservados.</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===== ICONOS ===== -->
+  <script src="https://kit.fontawesome.com/a2e0d6a52f.js" crossorigin="anonymous"></script>
+
+  <!-- ===== JS Módulos ===== -->
+  <script type="module" src="../js/core/utils.js"></script>
+
+  <!-- ===== Efectos Visuales ===== -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll(".fade-in").forEach(el => el.classList.add("fade-ready"));
+    });
+  </script>
+
+  <!-- ===== Estilo rápido de transición ===== -->
+  <style>
+    .fade-in {
+      opacity: 0;
+      transform: translateY(15px);
+      transition: all 0.8s ease;
+    }
+    .fade-in.fade-ready {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</body>
+</html>

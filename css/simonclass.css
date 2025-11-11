@@ -1,0 +1,189 @@
+/* ======================================================
+   🎓 Simon Class - Estilos actualizados 2025
+   Optimizado para la estructura modular y diseño moderno
+   ====================================================== */
+
+/* ======== CONTENEDOR PRINCIPAL ======== */
+.contenido-simon {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: linear-gradient(180deg, #f9fafc 0%, #eef2ff 100%);
+  min-height: calc(100vh - 120px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Inter', sans-serif;
+}
+
+.contenido-simon h2 {
+  font-size: 2.4rem;
+  color: #1e3a8a;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.contenido-simon p {
+  font-size: 1.2rem;
+  color: #444;
+  margin-bottom: 2.5rem;
+  max-width: 600px;
+  line-height: 1.7;
+}
+
+/* ======== OPCIONES DE USUARIO ======== */
+.opciones-usuario {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+
+/* ======== BOTONES DE USUARIO ======== */
+.btn-usuario {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border-radius: 20px;
+  text-decoration: none;
+  color: #1e3a8a;
+  width: 220px;
+  height: 260px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  transition: all 0.35s ease;
+  border: 2px solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-usuario:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 18px rgba(30, 58, 138, 0.2);
+  border-color: #1e3a8a;
+}
+
+/* Pequeña animación en hover */
+.btn-usuario::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(30, 58, 138, 0.05);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.btn-usuario:hover::after {
+  opacity: 1;
+}
+
+/* ======== IMÁGENES DE USUARIO ======== */
+.img-usuario {
+  width: 120px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-bottom: 1rem;
+  border: 2px solid #1e3a8a;
+  background-color: #f0f3ff;
+  transition: transform 0.3s ease;
+}
+
+.btn-usuario:hover .img-usuario {
+  transform: scale(1.08);
+}
+
+/* ======== TEXTO DEL BOTÓN ======== */
+.btn-usuario span {
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-align: center;
+  color: #1e3a8a;
+  margin-top: 0.5rem;
+}
+
+/* ======== HEADER ======== */
+.header-simon {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 2rem;
+  background-color: #1e3a8a;
+  color: #fff;
+  border-bottom: 5px solid #1d4ed8;
+}
+
+.header-simon h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.logo-izquierda,
+.insignia-derecha {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+}
+
+/* ======== FOOTER ======== */
+.footer-global {
+  background-color: #1e3a8a;
+  color: #fff;
+  text-align: center;
+  padding: 1rem 0;
+  font-size: 0.95rem;
+}
+
+/* ======== RESPONSIVIDAD ======== */
+@media (max-width: 768px) {
+  .contenido-simon h2 {
+    font-size: 1.8rem;
+  }
+
+  .contenido-simon p {
+    font-size: 1rem;
+  }
+
+  .opciones-usuario {
+    gap: 1.2rem;
+  }
+
+  .btn-usuario {
+    width: 160px;
+    height: 200px;
+  }
+
+  .img-usuario {
+    width: 100px;
+    height: 120px;
+  }
+
+  .btn-usuario span {
+    font-size: 1rem;
+  }
+
+  .header-simon h1 {
+    font-size: 1.4rem;
+  }
+
+  .logo-izquierda,
+  .insignia-derecha {
+    width: 55px;
+    height: 55px;
+  }
+}
+
+@media (max-width: 480px) {
+  .contenido-simon {
+    padding: 2rem 1rem;
+  }
+
+  .btn-usuario {
+    width: 140px;
+    height: 180px;
+  }
+}

@@ -1,0 +1,395 @@
+/* =========================================================
+   SIMÓN PORTAL - CSS 3D ACTUALIZADO (2025)
+   ========================================================= */
+
+/* -------------------- Fuente & Variables -------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+:root {
+  /* Colores institucionales */
+  --color-primario: #002b6b;
+  --color-secundario: #0066cc;
+  --color-acento: #ff5050;
+
+  /* Paleta moderna */
+  --color-bg: #dce9f8;
+  --color-bg-alt: #edf5ff;
+  --color-blanco: #ffffff;
+  --color-gris: #f3f8ff;
+  --color-gris-borde: #c0d6eb;
+
+  /* Estados */
+  --estado-puntual: #4caf50;
+  --estado-tarde: #ffa726;
+  --estado-falta: #ef5350;
+  --estado-retirado: #9e9e9e;
+
+  /* Sombras y efectos */
+  --radio: 14px;
+  --sombra: 0 6px 16px rgba(0, 0, 0, 0.15);
+  --sombra-hover: 0 10px 28px rgba(0, 0, 0, 0.25);
+  --transicion: all 0.3s ease;
+}
+
+/* -------------------- Base -------------------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-alt) 100%);
+  color: #1a1a1a;
+  display: flex;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+button, input, select {
+  font-family: inherit;
+  border: none;
+  outline: none;
+}
+
+button {
+  cursor: pointer;
+  border-radius: var(--radio);
+  transition: var(--transicion);
+}
+
+/* =========================================================
+   BOTONES
+   ========================================================= */
+a.btn, button.btn {
+  background: linear-gradient(145deg, var(--color-secundario), #004c99);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: var(--radio);
+  font-weight: 600;
+  box-shadow: var(--sombra);
+  text-decoration: none;
+  display: inline-block;
+  transition: var(--transicion);
+}
+
+a.btn:hover, button.btn:hover {
+  background: linear-gradient(145deg, #007bff, #005bb5);
+  transform: translateY(-3px);
+  box-shadow: var(--sombra-hover);
+}
+
+a.btn:active, button.btn:active {
+  transform: scale(0.97);
+}
+
+/* =========================================================
+   SIDEBAR
+   ========================================================= */
+.sidebar {
+  width: 250px;
+  background: linear-gradient(180deg, var(--color-primario) 0%, var(--color-secundario) 100%);
+  color: var(--color-blanco);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 25px 0;
+  box-shadow: 6px 0 25px rgba(0, 0, 0, 0.25);
+  z-index: 100;
+}
+
+.sidebar .logo {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 40px;
+  letter-spacing: 0.5px;
+  text-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
+}
+
+.sidebar .nav {
+  list-style: none;
+  padding: 0;
+  width: 100%;
+}
+
+.sidebar .nav a {
+  color: var(--color-blanco);
+  text-decoration: none;
+  padding: 14px 26px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+  transition: var(--transicion);
+}
+
+.sidebar .nav a:hover {
+  background: rgba(255, 255, 255, 0.25);
+  padding-left: 34px;
+}
+
+.sidebar .nav a.active {
+  background: rgba(255, 255, 255, 0.35);
+  font-weight: 600;
+  box-shadow: inset 0 0 10px rgba(255,255,255,0.3);
+}
+
+/* =========================================================
+   MAIN CONTENT
+   ========================================================= */
+.main-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  overflow-y: hidden;
+}
+
+/* Header */
+.header {
+  background: var(--color-blanco);
+  padding: 18px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--color-gris-borde);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.bienvenida {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-primario);
+}
+
+/* =========================================================
+   DASHBOARD
+   ========================================================= */
+.dashboard {
+  padding: 35px;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #d8e8ff 0%, #f3f8ff 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tarjeta {
+  background: var(--color-blanco);
+  padding: 26px 28px;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  transition: var(--transicion);
+  animation: fadeIn 0.5s ease;
+  transform-style: preserve-3d;
+}
+
+.tarjeta:hover {
+  transform: translateY(-5px) scale(1.01);
+  box-shadow: var(--sombra-hover);
+}
+
+.tarjeta h3 {
+  margin: 0 0 12px;
+  color: var(--color-primario);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* =========================================================
+   FILTROS (ahora separados verticalmente)
+   ========================================================= */
+.filtros {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  background: var(--color-blanco);
+  padding: 20px;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  margin-bottom: 20px;
+}
+
+.filtros label {
+  font-weight: 600;
+  color: var(--color-primario);
+  margin-bottom: 6px;
+  display: block;
+}
+
+.filtros input,
+.filtros select {
+  width: 100%;
+  border: 1px solid var(--color-gris-borde);
+  border-radius: var(--radio);
+  padding: 9px 12px;
+  font-size: 0.95rem;
+  background: var(--color-blanco);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.05);
+  transition: var(--transicion);
+}
+
+.filtros input:focus,
+.filtros select:focus {
+  border-color: var(--color-secundario);
+  box-shadow: 0 0 0 3px rgba(0,102,204,0.2);
+}
+
+/* =========================================================
+   MÉTRICAS
+   ========================================================= */
+.metricas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.metric {
+  background: linear-gradient(145deg, #ffffff, #eef7ff);
+  padding: 12px 18px;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  font-size: 0.95rem;
+  color: var(--color-primario);
+  transition: var(--transicion);
+  font-weight: 600;
+}
+
+.metric:hover {
+  transform: scale(1.05);
+  box-shadow: var(--sombra-hover);
+}
+
+/* =========================================================
+   TABLA DE ASISTENCIAS (colores dinámicos + 3D)
+   ========================================================= */
+#tablaAsistencias {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin-top: 10px;
+  border-radius: var(--radio);
+  overflow: hidden;
+  box-shadow: var(--sombra);
+  background: var(--color-blanco);
+}
+
+#tablaAsistencias th, #tablaAsistencias td {
+  border: 1px solid var(--color-gris-borde);
+  padding: 10px 8px;
+  text-align: center;
+  transition: background-color 0.25s ease;
+}
+
+#tablaAsistencias th {
+  background: linear-gradient(90deg, var(--color-primario), var(--color-secundario));
+  color: var(--color-blanco);
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+#tablaAsistencias tr:nth-child(even) {
+  background-color: #f1f7ff;
+}
+
+#tablaAsistencias tr:hover {
+  background-color: #e0f0ff;
+}
+
+/* Estados */
+tr.puntual td {
+  background-color: #e7f6e7;
+  color: var(--estado-puntual);
+  font-weight: 600;
+}
+
+tr.tarde td {
+  background-color: #fff3e0;
+  color: #f57c00;
+  font-weight: 600;
+}
+
+tr.falta td {
+  background-color: #ffe5e7;
+  color: var(--estado-falta);
+  font-weight: 600;
+}
+
+tr.retirado td {
+  background-color: #f3f3f3;
+  color: var(--estado-retirado);
+  font-style: italic;
+}
+
+/* =========================================================
+   GRÁFICOS
+   ========================================================= */
+canvas#graficoAsistencia {
+  width: 100%;
+  max-height: 420px;
+  background: var(--color-blanco);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 14px;
+  margin-top: 20px;
+}
+
+/* =========================================================
+   ANIMACIONES
+   ========================================================= */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   SCROLLBAR PERSONALIZADA
+   ========================================================= */
+.dashboard::-webkit-scrollbar {
+  width: 10px;
+}
+.dashboard::-webkit-scrollbar-thumb {
+  background-color: var(--color-secundario);
+  border-radius: 10px;
+}
+.dashboard::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 1024px) {
+  .filtros {
+    padding: 15px;
+  }
+  .metricas {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard {
+    padding: 20px;
+  }
+  .tarjeta {
+    padding: 18px;
+  }
+  #tablaAsistencias th, #tablaAsistencias td {
+    font-size: 0.8rem;
+    padding: 6px;
+  }
+  .metric {
+    width: 100%;
+    text-align: center;
+  }
+}

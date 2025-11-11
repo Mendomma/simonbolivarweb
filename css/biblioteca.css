@@ -1,0 +1,233 @@
+/* =========================================================
+   🎓 Biblioteca Virtual - I.E. Simón Bolívar
+   Versión optimizada 2025
+   ---------------------------------------------------------
+   Mantiene identidad institucional, mejora usabilidad
+   y se adapta al nuevo diseño del portal Simón.
+========================================================= */
+
+/* ====== Estilos base ====== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #f5f7fa;
+  color: #333;
+  line-height: 1.6;
+}
+
+/* ====== Layout principal ====== */
+.portal-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ====== Sidebar ====== */
+.sidebar {
+  width: 260px;
+  background: linear-gradient(180deg, #1a3d7c, #102955);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem 1rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
+}
+
+.sidebar-logo img {
+  max-width: 120px;
+  display: block;
+  margin: 0 auto 1.5rem;
+  border-radius: 8px;
+}
+
+.sidebar-nav ul {
+  list-style: none;
+}
+
+.sidebar-nav li {
+  margin: 1rem 0;
+}
+
+.sidebar-nav a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  display: block;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  transition: all 0.25s ease;
+}
+
+.sidebar-nav a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffd700;
+  transform: translateX(4px);
+}
+
+.sidebar-footer {
+  font-size: 0.8rem;
+  text-align: center;
+  margin-top: 2rem;
+  color: #ccc;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  padding-top: 1rem;
+}
+
+/* ====== Contenido principal ====== */
+.portal-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #f5f7fa;
+}
+
+/* ====== Encabezado ====== */
+.portal-header {
+  background: linear-gradient(135deg, #1a3d7c, #3b5bbf);
+  color: white;
+  padding: 2rem;
+  text-align: center;
+  border-bottom-left-radius: 30px;
+  border-bottom-right-radius: 30px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.portal-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.portal-header p {
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+/* ====== Contenido principal ====== */
+.portal-main {
+  flex: 1;
+  padding: 2.5rem;
+}
+
+.content-box {
+  background: #fff;
+  padding: 2rem 2.5rem;
+  border-radius: 20px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  animation: fadeIn 0.5s ease;
+}
+
+.content-box h2 {
+  color: #1a3d7c;
+  margin-bottom: 1rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  border-left: 5px solid #ffd700;
+  padding-left: 0.5rem;
+}
+
+.content-box p {
+  color: #555;
+  margin-bottom: 1.5rem;
+}
+
+/* ====== Lista de recursos ====== */
+.library-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.library-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  background: #fdfdfd;
+  padding: 1.2rem;
+  border-radius: 15px;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid #e0e4f0;
+  transition: all 0.3s ease;
+}
+
+.library-item:hover {
+  transform: translateY(-4px);
+  border-color: #1a3d7c;
+  background: #f0f4ff;
+  box-shadow: 0 4px 12px rgba(26, 61, 124, 0.15);
+}
+
+.library-item .icono {
+  font-size: 2rem;
+  color: #1a3d7c;
+}
+
+.library-item .texto h3 {
+  font-size: 1.1rem;
+  color: #1a3d7c;
+  margin-bottom: 0.4rem;
+}
+
+.library-item .texto p {
+  color: #555;
+  font-size: 0.9rem;
+}
+
+/* ====== Footer ====== */
+.portal-footer {
+  background: #1a3d7c;
+  color: white;
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.9rem;
+  border-top: 3px solid #ffd700;
+  margin-top: auto;
+}
+
+/* ====== Animaciones ====== */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ====== Responsividad ====== */
+@media (max-width: 900px) {
+  .portal-container {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    justify-content: space-around;
+    text-align: center;
+    padding: 1rem;
+    border-radius: 0;
+  }
+
+  .sidebar-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .portal-header {
+    border-radius: 0;
+  }
+
+  .portal-main {
+    padding: 1rem;
+  }
+}

@@ -1,0 +1,45 @@
+/* responsive.css */
+
+.hamburger {
+  display: none;
+  font-size: 2rem;
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  cursor: pointer;
+  z-index: 1001;
+}
+
+@media (max-width: 768px) {
+  .hamburger {
+    display: block;
+    position: fixed;
+    top: 20px;
+    left: 20px;
+  }
+
+  .sidebar {
+    left: -260px;
+    transition: left 0.3s ease;
+  }
+
+  .sidebar.active {
+    left: 0;
+  }
+
+  .main-content,
+  header {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .main-content {
+    padding: 7rem 1rem 2rem;
+  }
+
+  .branding,
+  .nav-links {
+    flex-direction: column;
+    align-items: center;
+  }
+}

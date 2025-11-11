@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Juegos Educativos - I.E. 31508 Simón Bolívar</title>
+
+  <!-- Fuentes y estilos -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/index.css" />
+  <link rel="stylesheet" href="../css/juegos.css" />
+</head>
+
+<body>
+  <div class="wrapper">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/logo.png" alt="Logo del colegio" />
+      </div>
+      <nav>
+        <ul>
+          <li><a href="../index.html">Inicio</a></li>
+          <li><a href="colegio.html">El Colegio</a></li>
+          <li><a href="noticias.html">Noticias</a></li>
+          <li><a href="aula.html">Aula Virtual</a></li>
+          <li><a href="usuarios.html">Usuarios</a></li>
+          <li><a href="juegos.html" class="active">Juegos</a></li>
+          <li><a href="servicios.html">Servicios</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        &copy; 2025 I.E. 31508 Simón Bolívar
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <div class="main-content">
+      <header>
+        <img src="../assets/images/logo1.png" alt="Logo" class="logo-izquierda" />
+        <img src="../assets/images/insignia1.png" alt="Insignia" class="insignia-derecha" />
+        <h1>Zona de Juegos Educativos</h1>
+      </header>
+
+      <main>
+        <section class="juegos-seccion">
+          <h2>Aprende Jugando</h2>
+          <p class="intro-text">Selecciona una categoría o busca un juego para comenzar a aprender mientras te diviertes.</p>
+
+          <!-- Filtros -->
+          <div class="filtros-juegos">
+            <input type="text" id="buscar-juego" placeholder="🔍 Buscar juego..." />
+            <select id="categoria-juego">
+              <option value="todos">Todas las categorías</option>
+              <option value="matematicas">Matemáticas</option>
+              <option value="lenguaje">Lenguaje</option>
+              <option value="ciencias">Ciencias</option>
+              <option value="arte">Arte</option>
+              <option value="ingles">Inglés</option>
+              <option value="historia">Historia</option>
+            </select>
+          </div>
+
+          <!-- Chips de categorías -->
+          <div class="categoria-chips">
+            <span class="categoria-chip active" data-cat="todos">Todos</span>
+            <span class="categoria-chip" data-cat="matematicas">Matemáticas</span>
+            <span class="categoria-chip" data-cat="lenguaje">Lenguaje</span>
+            <span class="categoria-chip" data-cat="ciencias">Ciencias</span>
+            <span class="categoria-chip" data-cat="arte">Arte</span>
+            <span class="categoria-chip" data-cat="ingles">Inglés</span>
+            <span class="categoria-chip" data-cat="historia">Historia</span>
+          </div>
+
+          <!-- Grid de juegos -->
+          <div id="grid-juegos" class="juegos-grid">
+            <!-- Tarjetas de juegos -->
+          </div>
+
+          <div id="no-resultados" class="no-resultados" style="display:none;">
+            No se encontraron juegos con esos criterios.
+          </div>
+        </section>
+
+               <section class="sugerencias" aria-label="Sugerencias docentes">
+          <h3>✨ Recomendaciones para Docentes y Estudiantes</h3>
+          <ul>
+            <li>Los juegos de <strong>matemáticas</strong> ayudan a reforzar el cálculo mental y la lógica.</li>
+            <li>En los juegos de <strong>lenguaje</strong> mejora la ortografía y comprensión lectora.</li>
+            <li>Usa los juegos de <strong>ciencias</strong> para explorar el entorno natural de manera interactiva.</li>
+            <li>La <strong>música</strong> y el arte fomentan la creatividad y la coordinación.</li>
+          </ul>
+        </section>
+      </main>
+
+      <footer class="footer-global">
+        <p>&copy; 2025 I.E. 31508 Simón Bolívar</p>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const juegos = [
+      { nombre: "Matemáticas Divertidas", categoria: "matematicas", desc: "Resuelve operaciones y suma puntos.", img: "../assets/images/juegos/mate.png", link: "https://www.mundoprimaria.com/juegos-matematicas" },
+      { nombre: "Abecedario Mágico", categoria: "lenguaje", desc: "Aprende las letras con música y colores.", img: "../assets/images/juegos/puzzle.png", link: "https://www.educaplay.com" },
+      { nombre: "Memoria Rápida", categoria: "ciencias", desc: "Mejora tu memoria con este divertido reto.", img: "../assets/images/juegos/memoria.png", link: "https://www.arbolabc.com/juegos-de-memoria" },
+      { nombre: "Pintura Creativa", categoria: "arte", desc: "Colorea y pinta tus dibujos favoritos.", img: "../assets/images/juegos/pintura.png", link: "https://www.colorear-online.com" },
+      { nombre: "Geografía Divertida", categoria: "ciencias", desc: "Aprende países y capitales.", img: "../assets/images/juegos/mapa.png", link: "https://world-geography-games.com/es/" },
+      { nombre: "Juego del Tiempo", categoria: "matematicas", desc: "Aprende a leer las horas jugando.", img: "../assets/images/juegos/reloj.png", link: "https://toytheater.com/es/reloj-para-practicar/" },
+      { nombre: "Ciencias Naturales", categoria: "ciencias", desc: "Descubre el mundo natural.", img: "../assets/images/juegos/ciencia.png", link: "https://www.educaplay.com/recursos-educativos/ciencias-naturales" },
+      { nombre: "Inglés Fácil", categoria: "ingles", desc: "Aprende inglés con juegos.", img: "../assets/images/juegos/ingles.png", link: "https://www.gamestolearnenglish.com/" },
+      { nombre: "Música y Ritmo", categoria: "arte", desc: "Crea melodías y ritmos divertidos.", img: "../assets/images/juegos/musica.png", link: "https://www.musicca.com/es" },
+      { nombre: "Historia Divertida", categoria: "historia", desc: "Aprende historia jugando.", img: "../assets/images/juegos/historia.png", link: "https://es.educaplay.com/recursos-educativos/historia" },
+    ];
+
+    const grid = document.getElementById("grid-juegos");
+    const noResultados = document.getElementById("no-resultados");
+    const buscarInput = document.getElementById("buscar-juego");
+    const categoriaSelect = document.getElementById("categoria-juego");
+    const chips = document.querySelectorAll(".categoria-chip");
+
+    // Render inicial
+    renderizarJuegos(juegos);
+
+    // Filtros
+    buscarInput.addEventListener("input", filtrar);
+    categoriaSelect.addEventListener("change", filtrar);
+    chips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        chips.forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        categoriaSelect.value = chip.dataset.cat;
+        filtrar();
+      });
+    });
+
+    function filtrar() {
+      const texto = buscarInput.value.toLowerCase();
+      const categoria = categoriaSelect.value;
+      const filtrados = juegos.filter(j =>
+        (categoria === "todos" || j.categoria === categoria) &&
+        j.nombre.toLowerCase().includes(texto)
+      );
+
+      renderizarJuegos(filtrados);
+      noResultados.style.display = filtrados.length ? "none" : "block";
+    }
+
+    function renderizarJuegos(lista) {
+      grid.innerHTML = lista.map(j => `
+        <div class="juego-card">
+          <img class="juego-imagen" src="${j.img}" alt="${j.nombre}" />
+          <h3 class="juego-nombre">${j.nombre}</h3>
+          <p class="juego-desc">${j.desc}</p>
+          <a class="btn-jugar" href="${j.link}" target="_blank">🎮 Jugar</a>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>

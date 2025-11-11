@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simón Class - Docentes</title>
+
+  <!-- CSS: reutiliza el diseño global (o copia un css específico para docentes) -->
+  <link rel="stylesheet" href="../css/simonclass_docentes.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="site-header" role="banner">
+    <button class="hamburger" id="toggle-sidebar" aria-label="Abrir menú" aria-expanded="false">☰</button>
+
+    <!-- Brand -->
+    <button class="brand" id="brand-link" aria-label="Ir al inicio">
+      🎓 <span>Simón</span> Class
+    </button>
+
+    <div class="header-right">
+      <div class="banner-small" aria-hidden="true">Portal Docentes - I.E. 31508</div>
+
+      <button class="icon-btn" aria-label="Notificaciones">
+        🔔<span class="notif-badge" aria-hidden="true">2</span>
+      </button>
+
+      <div class="user" title="Cuenta">
+        <span class="user-name">Hola, <strong id="docente-nombre">Docente</strong></span>
+        <img class="avatar" src="../assets/images/teacher_avatar.png" alt="Avatar del docente">
+      </div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar open" id="sidebar" aria-label="Navegación principal">
+    <nav>
+      <ul>
+        <li><button class="nav-item" data-section="mis-cursos">📘 <span class="nav-label">Mis Cursos</span></button></li>
+        <li><button class="nav-item" data-section="calendario">🗓️ <span class="nav-label">Calendario</span></button></li>
+        <li><button class="nav-item" data-section="tareas">📝 <span class="nav-label">Tareas</span></button></li>
+        <li><button class="nav-item" data-section="subir-clases">📤 <span class="nav-label">Subir Clases</span></button></li>
+        <li><button class="nav-item" data-section="calificaciones">🧾 <span class="nav-label">Calificaciones</span></button></li>
+        <li><button class="nav-item" data-section="mensajes">💬 <span class="nav-label">Mensajes</span></button></li>
+        <li><button class="nav-item" data-section="foro">👥 <span class="nav-label">Foro</span></button></li>
+        <li><button class="nav-item" data-section="recursos">📂 <span class="nav-label">Recursos</span></button></li>
+        <li><button class="nav-item" data-section="perfil">🙍 <span class="nav-label">Perfil</span></button></li>
+        <li><button class="nav-item" data-section="reportes">📈 <span class="nav-label">Reportes</span></button></li>
+
+        <li>
+          <button id="btn-logout" class="nav-item" data-section="logout" aria-label="Cerrar sesión">🚪 <span class="nav-label">Cerrar Sesión</span></button>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- PAGE -->
+  <div class="page-wrapper">
+    <main class="main" role="main">
+      <section class="hero" aria-label="Banner docente">
+        <div class="hero-content">
+          <h1>Área docente</h1>
+          <p>Gestiona cursos, califica, publica material y revisa entregas de tus estudiantes.</p>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <img src="../assets/images/banner_teacher.png" alt="" />
+        </div>
+      </section>
+
+      <section class="controls">
+        <div class="summary">
+          <p class="small">Mis cursos</p>
+          <h2 class="section-title" id="curso-resumen">2025 - Mis asignaturas</h2>
+        </div>
+      </section>
+
+      <section class="cursos" aria-label="Lista de cursos">
+        <div id="cursos-grid" class="cursos-grid" role="list"></div>
+      </section>
+
+      <!-- Detalle reusable -->
+      <section id="course-detail" class="course-detail hidden" aria-hidden="true">
+        <div class="course-header">
+          <button id="back-to-courses" class="back-btn" aria-label="Volver">← Volver</button>
+          <div class="course-title-area">
+            <h2 id="course-title">Detalle</h2>
+            <p id="course-subtitle" class="muted">Sección · Modalidad</p>
+          </div>
+        </div>
+
+        <nav class="tabs" role="tablist" aria-label="Pestañas dinámicas del curso"></nav>
+        <div class="tab-panels"></div>
+      </section>
+    </main>
+
+    <aside class="right-aside" aria-label="Panel rápido">
+      <div class="widget card">
+        <h3>Resumen rápido</h3>
+        <ul id="doc-resume-list" class="activities-list"></ul>
+        <div class="widget-footer">
+          <button class="link-btn" id="ver-mas">Ver más</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="site-footer" role="contentinfo">&copy; 2025 I.E. 31508 Simón Bolívar - Plataforma Docente</footer>
+
+  <!-- SCRIPT: Lógica docente (encapsulada) -->
+  <script>
+  (function () {
+    'use strict';
+
+    /* --------------------------
+       Utilitarios y selectores
+       -------------------------- */
+    const $ = (s, ctx = document) => ctx.querySelector(s);
+    const $$ = (s, ctx = document) => Array.from((ctx || document).querySelectorAll(s));
+
+    // Elementos cache
+    const grid = $('#cursos-grid');
+    const courseDetail = $('#course-detail');
+    const courseTitle = $('#course-title');
+    const courseSubtitle = $('#course-subtitle');
+    const backBtn = $('#back-to-courses');
+    const sidebarNav = $('#sidebar nav');
+    const sidebarToggle = $('#toggle-sidebar');
+    const logoutBtn = $('#btn-logout');
+    const docenteNombreEl = $('#docente-nombre');
+
+    /* --------------------------
+       Datos de ejemplo (reemplazar por API)
+       - cada curso contiene su lista de alumnos y tareas
+       -------------------------- */
+    const sampleCourses = [
+      {
+        id: "COM01",
+        title: "Comunicación",
+        grade: "2do grado",
+        aula: "Aula 1",
+        modality: "Presencial",
+        teacher: "Sra. Valdez",
+        students: [
+          { id: "S001", name: "Ana Pérez" },
+          { id: "S002", name: "Juan López" },
+          { id: "S003", name: "María Ruiz" }
+        ],
+        tasks: [
+          { id: "T1", title: "Lectura: Cuento", due: "2025-10-05" },
+          { id: "T2", title: "Hoja de trabajo 2", due: "2025-10-12" }
+        ]
+      },
+      {
+        id: "MAT02",
+        title: "Matemáticas",
+        grade: "2do grado",
+        aula: "Aula 2",
+        modality: "Virtual",
+        teacher: "Sr. Ramírez",
+        students: [
+          { id: "S001", name: "Ana Pérez" },
+          { id: "S004", name: "Carlos Díaz" },
+          { id: "S005", name: "Lucía Fernández" }
+        ],
+        tasks: [
+          { id: "T1", title: "Ficha: Sumas", due: "2025-10-06" }
+        ]
+      }
+    ];
+
+    /* --------------------------
+       Estado persistente local (notas, envíos, materiales)
+       Estructura en localStorage: sc_teacher_state = { courses: { <courseId>: { grades: { studentId: number }, submissions: { taskId: { studentId: {...} } }, materials: [...] } } }
+       -------------------------- */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('sc_teacher_state');
+        return raw ? JSON.parse(raw) : { courses: {} };
+      } catch (e) {
+        console.error('Error leyendo estado local', e);
+        return { courses: {} };
+      }
+    }
+    function saveState(state) {
+      try {
+        localStorage.setItem('sc_teacher_state', JSON.stringify(state));
+      } catch (e) {
+        console.error('Error guardando estado local', e);
+      }
+    }
+    let teacherState = loadState();
+
+    function getCourseState(courseId) {
+      if (!teacherState.courses[courseId]) teacherState.courses[courseId] = { grades: {}, submissions: {}, materials: [] };
+      return teacherState.courses[courseId];
+    }
+
+    /* --------------------------
+       Render cursos
+       -------------------------- */
+    function createCourseCard(c) {
+      const article = document.createElement('article');
+      article.className = 'curso-card';
+      article.setAttribute('role', 'listitem');
+      article.tabIndex = 0;
+      article.dataset.courseId = c.id;
+      article.innerHTML = `
+        <div class="card-media"><img src="../assets/images/curso_docente_${c.id}.png" alt="Curso ${c.title}" loading="lazy"></div>
+        <div class="card-body">
+          <h4 class="curso-title">${c.title}</h4>
+          <p class="curso-meta">${c.id} · ${c.modality} · ${c.aula}</p>
+          <div class="curso-footer">
+            <div class="teacher-name">${c.teacher}</div>
+            <button class="btn-gestion" data-course-id="${c.id}" aria-label="Gestionar ${c.title}">Gestionar</button>
+          </div>
+        </div>
+      `;
+      return article;
+    }
+
+    function renderCourses(list) {
+      grid.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      list.forEach(c => frag.appendChild(createCourseCard(c)));
+      grid.appendChild(frag);
+    }
+
+    /* --------------------------
+       Paneles (tabs) por curso - generadores que devuelven Nodos o strings
+       -------------------------- */
+
+    // Panel: Alumnos (lista con campo para calificar)
+    function alumnosPanel(course) {
+      const courseState = getCourseState(course.id);
+      const container = document.createElement('div');
+      container.className = 'info-card';
+      const table = document.createElement('table');
+      table.className = 'students-table';
+      table.innerHTML = `
+        <thead>
+          <tr><th>Alumno</th><th>Entrega (última)</th><th>Calificación</th><th>Acción</th></tr>
+        </thead>
+      `;
+      const tbody = document.createElement('tbody');
+
+      course.students.forEach(s => {
+        const tr = document.createElement('tr');
+        const lastSubmission = (courseState.submissions && Object.values(courseState.submissions).flatMap(t => t[s.id] ? [t[s.id]] : []).pop()) || null;
+        const lastFile = lastSubmission ? lastSubmission.fileName || '—' : 'Sin entregar';
+        const savedGrade = (courseState.grades && courseState.grades[s.id] != null) ? courseState.grades[s.id] : '';
+
+        tr.innerHTML = `
+          <td>${s.name}</td>
+          <td class="submission-col">${lastFile}</td>
+          <td>
+            <input type="number" min="0" max="20" step="0.1" 
+                   class="input-grade" data-student-id="${s.id}" data-course-id="${course.id}" value="${savedGrade}">
+          </td>
+          <td>
+            <button class="btn small" data-action="save-grade" data-student-id="${s.id}" data-course-id="${course.id}">Guardar</button>
+            <button class="btn small" data-action="view-submissions" data-student-id="${s.id}" data-course-id="${course.id}">Ver</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      container.appendChild(table);
+      return container;
+    }
+
+    // Panel: Calificaciones (resumen y exportación simple)
+    function calificacionesPanel(course) {
+      const courseState = getCourseState(course.id);
+      const container = document.createElement('div');
+      container.className = 'info-card';
+      const list = document.createElement('div');
+      list.innerHTML = `<h3>Calificaciones</h3><p>Resumen de calificaciones del curso.</p>`;
+
+      const ul = document.createElement('ul');
+      course.students.forEach(s => {
+        const grade = courseState.grades[s.id] != null ? courseState.grades[s.id] : '—';
+        const li = document.createElement('li');
+        li.textContent = `${s.name} — ${grade}`;
+        ul.appendChild(li);
+      });
+
+      const exportBtn = document.createElement('button');
+      exportBtn.textContent = 'Exportar CSV';
+      exportBtn.className = 'btn';
+      exportBtn.addEventListener('click', () => {
+        const rows = [['Alumno', 'DNI/ID', 'Calificación']];
+        course.students.forEach(s => {
+          rows.push([s.name, s.id, courseState.grades[s.id] != null ? courseState.grades[s.id] : '']);
+        });
+        const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${course.id}_calificaciones.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      container.appendChild(list);
+      container.appendChild(ul);
+      container.appendChild(exportBtn);
+      return container;
+    }
+
+    // Panel: Subir Clases / Materiales
+    function subirClasesPanel(course) {
+      const courseState = getCourseState(course.id);
+      const container = document.createElement('div');
+      container.className = 'info-card';
+
+      const form = document.createElement('div');
+      form.innerHTML = `
+        <h3>Subir material / clase</h3>
+        <label>Título</label>
+        <input type="text" id="material-title-${course.id}" placeholder="Título de la clase">
+        <label>Archivo</label>
+        <input type="file" id="material-file-${course.id}" data-course-id="${course.id}">
+        <label>Descripción (opcional)</label>
+        <textarea id="material-desc-${course.id}" placeholder="Descripción"></textarea>
+        <div><button class="btn" data-action="upload-material" data-course-id="${course.id}">Subir</button></div>
+        <div id="upload-msg-${course.id}" class="muted small"></div>
+      `;
+
+      const list = document.createElement('div');
+      list.innerHTML = `<h4>Materiales publicados</h4>`;
+      const ul = document.createElement('ul');
+      (courseState.materials || []).forEach(m => {
+        const li = document.createElement('li');
+        li.innerHTML = `${m.title} <span class="muted">(${m.fileName || 'archivo'})</span> <button class="btn tiny" data-action="download-material" data-course-id="${course.id}" data-file="${m.fileName}">Descargar</button>`;
+        ul.appendChild(li);
+      });
+      list.appendChild(ul);
+
+      container.appendChild(form);
+      container.appendChild(list);
+      return container;
+    }
+
+    // Panel: Tareas (lista de tareas y envíos)
+    function tareasPanel(course) {
+      const courseState = getCourseState(course.id);
+      const container = document.createElement('div');
+      container.className = 'info-card';
+      container.innerHTML = `<h3>Tareas del curso</h3>`;
+      const frag = document.createDocumentFragment();
+
+      course.tasks.forEach(task => {
+        const box = document.createElement('div');
+        box.className = 'task-box';
+        box.innerHTML = `<h4>${task.title} <small class="muted">(vence: ${task.due})</small></h4>`;
+        const table = document.createElement('table');
+        table.className = 'task-submissions';
+        const tbody = document.createElement('tbody');
+        const headerRow = document.createElement('tr');
+        headerRow.innerHTML = `<th>Alumno</th><th>Envío</th><th>Calificación</th><th>Acción</th>`;
+        tbody.appendChild(headerRow);
+
+        course.students.forEach(s => {
+          const tr = document.createElement('tr');
+
+          // buscar envío en estado local
+          const subForTask = (courseState.submissions[task.id] && courseState.submissions[task.id][s.id]) || null;
+          const fileName = subForTask && subForTask.fileName ? subForTask.fileName : 'Sin entregar';
+          const grade = subForTask && subForTask.grade != null ? subForTask.grade : '';
+
+          tr.innerHTML = `
+            <td>${s.name}</td>
+            <td class="submission-col">${fileName}</td>
+            <td>
+              <input type="number" min="0" max="20" step="0.1" class="input-grade-sub" data-course-id="${course.id}" data-task-id="${task.id}" data-student-id="${s.id}" value="${grade}">
+            </td>
+            <td>
+              <button class="btn small" data-action="save-task-grade" data-course-id="${course.id}" data-task-id="${task.id}" data-student-id="${s.id}">Guardar</button>
+              ${fileName !== 'Sin entregar' ? `<button class="btn small" data-action="download-submission" data-course-id="${course.id}" data-task-id="${task.id}" data-student-id="${s.id}">Ver archivo</button>` : ''}
+            </td>
+          `;
+
+          tbody.appendChild(tr);
+        });
+
+        table.appendChild(tbody);
+        box.appendChild(table);
+        frag.appendChild(box);
+      });
+
+      container.appendChild(frag);
+      return container;
+    }
+
+    // Panel: Anuncios (crear y listar)
+    function anunciosPanel(course) {
+      const courseState = getCourseState(course.id);
+      const container = document.createElement('div');
+      container.className = 'info-card';
+      container.innerHTML = `
+        <h3>Anuncios</h3>
+        <label>Título</label><input type="text" id="anuncio-title-${course.id}" placeholder="Título">
+        <label>Mensaje</label><textarea id="anuncio-msg-${course.id}" placeholder="Mensaje"></textarea>
+        <div><button class="btn" data-action="publish-announcement" data-course-id="${course.id}">Publicar</button></div>
+        <div id="announcements-list-${course.id}"></div>
+      `;
+
+      // render actual announcements
+      function refreshList() {
+        const node = $(`#announcements-list-${course.id}`, container);
+        node.innerHTML = '';
+        const items = (courseState.announcements || []).slice().reverse();
+        if (!items.length) {
+          node.innerHTML = '<p class="muted">No hay anuncios.</p>';
+          return;
+        }
+        const ul = document.createElement('ul');
+        items.forEach(a => {
+          const li = document.createElement('li');
+          li.innerHTML = `<strong>${a.title}</strong> <div class="muted small">${a.date}</div><p>${a.msg}</p>`;
+          ul.appendChild(li);
+        });
+        node.appendChild(ul);
+      }
+      refreshList();
+      return container;
+    }
+
+    /* --------------------------
+       Construcción de tabs y navegación dinámica (reutiliza secciones)
+       -------------------------- */
+    function getTeacherCourseTabs(course) {
+      return [
+        { id: 'alumnos', label: 'Alumnos', content: alumnosPanel(course) },
+        { id: 'tareas', label: 'Tareas', content: tareasPanel(course) },
+        { id: 'calificaciones', label: 'Calificaciones', content: calificacionesPanel(course) },
+        { id: 'subir-clases', label: 'Subir Clases', content: subirClasesPanel(course) },
+        { id: 'anuncios', label: 'Anuncios', content: anunciosPanel(course) }
+      ];
+    }
+
+    function renderTabs(tabs = [], activeTabId = null) {
+      const nav = $('.tabs', courseDetail);
+      const panels = $('.tab-panels', courseDetail);
+      if (!nav || !panels) return;
+
+      nav.innerHTML = '';
+      panels.innerHTML = '';
+
+      const navFrag = document.createDocumentFragment();
+      const panelsFrag = document.createDocumentFragment();
+
+      tabs.forEach((t, idx) => {
+        const tabId = t.id;
+        const btn = document.createElement('button');
+        btn.className = 'tab-button';
+        btn.setAttribute('role', 'tab');
+        btn.dataset.tab = tabId;
+        btn.textContent = t.label;
+        btn.setAttribute('aria-selected', 'false');
+        navFrag.appendChild(btn);
+
+        const panel = document.createElement('div');
+        panel.className = 'tab-panel hidden';
+        panel.id = tabId;
+        panel.setAttribute('data-tabpanel', '');
+        panel.setAttribute('role', 'tabpanel');
+
+        if (typeof t.content === 'string') panel.innerHTML = t.content;
+        else if (t.content instanceof Node) panel.appendChild(t.content);
+        panelsFrag.appendChild(panel);
+      });
+
+      nav.appendChild(navFrag);
+      panels.appendChild(panelsFrag);
+
+      // activar primer tab si no se indicó
+      const first = tabs[0] && tabs[0].id;
+      selectTab(activeTabId || first);
+
+      // listeners (reemplazamos nav para evitar múltiples listeners si existían)
+      nav.replaceWith(nav.cloneNode(true));
+      const newNav = $('.tabs', courseDetail);
+      newNav.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab-button');
+        if (!btn) return;
+        selectTab(btn.dataset.tab);
+      });
+      newNav.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const btn = e.target.closest('.tab-button');
+          if (!btn) return;
+          e.preventDefault();
+          selectTab(btn.dataset.tab);
+        }
+      });
+    }
+
+    function selectTab(tabName) {
+      const nav = $('.tabs', courseDetail);
+      if (!nav) return;
+      $$('.tab-button', nav).forEach(b => {
+        const active = b.dataset.tab === tabName;
+        b.classList.toggle('tab-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      $$('.tab-panel', courseDetail).forEach(p => p.classList.toggle('hidden', p.id !== tabName));
+    }
+
+    /* --------------------------
+       Abrir detalle por curso
+       -------------------------- */
+    function openCourseDetailById(id) {
+      const course = sampleCourses.find(c => c.id === id);
+      if (!course) return;
+      courseTitle.textContent = course.title;
+      courseSubtitle.textContent = `${course.id} · ${course.modality} · ${course.aula}`;
+      document.querySelector('.cursos').classList.add('hidden');
+      courseDetail.classList.remove('hidden');
+      courseDetail.setAttribute('aria-hidden', 'false');
+
+      renderTabs(getTeacherCourseTabs(course), 'alumnos');
+
+      // focus primera tab
+      const first = $('.tabs .tab-button', courseDetail);
+      if (first) first.focus();
+    }
+
+    /* --------------------------
+       Delegación: grid (botón gestionar)
+       -------------------------- */
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-gestion');
+      const card = e.target.closest('.curso-card');
+      if (btn) {
+        openCourseDetailById(btn.dataset.courseId);
+        return;
+      }
+      if (card) {
+        openCourseDetailById(card.dataset.courseId);
+        return;
+      }
+    });
+    grid.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.curso-card')) {
+        e.preventDefault();
+        const card = e.target.closest('.curso-card');
+        openCourseDetailById(card.dataset.courseId);
+      }
+    });
+
+    /* --------------------------
+       Delegación global dentro del detalle (guardar calificaciones, subir material, descargar, etc.)
+       -------------------------- */
+    courseDetail.addEventListener('click', (e) => {
+      const target = e.target;
+
+      // Guardar calificación general alumno
+      if (target.dataset.action === 'save-grade') {
+        const courseId = target.dataset.courseId;
+        const studentId = target.dataset.studentId;
+        const input = courseDetail.querySelector(`input.input-grade[data-student-id="${studentId}"][data-course-id="${courseId}"]`);
+        if (!input) return;
+        const val = input.value;
+        const cs = getCourseState(courseId);
+        cs.grades = cs.grades || {};
+        cs.grades[studentId] = val === '' ? null : Number(val);
+        saveState(teacherState);
+        showTempMessage(target, 'Guardado', 1800);
+        refreshCurrentPanels();
+        return;
+      }
+
+      // Ver envío específico (mostrar modal simple / alert)
+      if (target.dataset.action === 'view-submissions') {
+        const courseId = target.dataset.courseId;
+        const studentId = target.dataset.studentId;
+        const cs = getCourseState(courseId);
+        // buscar últimos envíos
+        const subs = cs.submissions || {};
+        const files = Object.keys(subs).map(taskId => ({ taskId, data: subs[taskId][studentId] })).filter(x => x.data);
+        if (!files.length) {
+          alert('No hay envíos del alumno.');
+          return;
+        }
+        const info = files.map(f => `${f.taskId}: ${f.data.fileName || 'archivo'} - Nota: ${f.data.grade != null ? f.data.grade : '—'}`).join('\n');
+        alert(`Envíos:\n${info}`);
+        return;
+      }
+
+      // Guardar calificación de una tarea
+      if (target.dataset.action === 'save-task-grade') {
+        const courseId = target.dataset.courseId;
+        const taskId = target.dataset.taskId;
+        const studentId = target.dataset.studentId;
+        const input = courseDetail.querySelector(`input.input-grade-sub[data-course-id="${courseId}"][data-task-id="${taskId}"][data-student-id="${studentId}"]`);
+        if (!input) return;
+        const val = input.value;
+        const cs = getCourseState(courseId);
+        cs.submissions = cs.submissions || {};
+        if (!cs.submissions[taskId]) cs.submissions[taskId] = {};
+        if (!cs.submissions[taskId][studentId]) cs.submissions[taskId][studentId] = {};
+        cs.submissions[taskId][studentId].grade = val === '' ? null : Number(val);
+        saveState(teacherState);
+        showTempMessage(target, 'Guardado', 1600);
+        refreshCurrentPanels();
+        return;
+      }
+
+      // Descargar/ver envío (simulado)
+      if (target.dataset.action === 'download-submission' || target.dataset.action === 'download-material') {
+        const courseId = target.dataset.courseId;
+        // simulación: busco nombre de archivo y muestro alert
+        const file = target.dataset.file || '(archivo simulado)';
+        alert(`Simulación: abrir archivo "${file}" (curso ${courseId}). Si integras backend, descarga real aquí.`);
+        return;
+      }
+
+      // Subir material
+      if (target.dataset.action === 'upload-material') {
+        const courseId = target.dataset.courseId;
+        const title = $(`#material-title-${courseId}`, courseDetail) ? $(`#material-title-${courseId}`, courseDetail).value.trim() : '';
+        const fileInput = $(`#material-file-${courseId}`, courseDetail);
+        const descEl = $(`#material-desc-${courseId}`, courseDetail);
+        const msgEl = $(`#upload-msg-${courseId}`, courseDetail);
+        if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+          if (msgEl) msgEl.textContent = 'Selecciona un archivo antes de subir.';
+          return;
+        }
+        const file = fileInput.files[0];
+        const cs = getCourseState(courseId);
+        cs.materials = cs.materials || [];
+        cs.materials.push({ title: title || file.name, fileName: file.name, desc: descEl ? descEl.value : '', date: new Date().toISOString() });
+        saveState(teacherState);
+        if (msgEl) {
+          msgEl.textContent = `Archivo "${file.name}" registrado (simulado).`;
+          setTimeout(() => { if (msgEl) msgEl.textContent = ''; }, 3000);
+        }
+        refreshCurrentPanels();
+        // limpiar input
+        if (fileInput) fileInput.value = '';
+        if (descEl) descEl.value = '';
+        if ($(`#material-title-${courseId}`, courseDetail)) $(`#material-title-${courseId}`, courseDetail).value = '';
+        return;
+      }
+
+      // Publicar anuncio
+      if (target.dataset.action === 'publish-announcement') {
+        const courseId = target.dataset.courseId;
+        const titleEl = $(`#anuncio-title-${courseId}`, courseDetail);
+        const msgEl = $(`#anuncio-msg-${courseId}`, courseDetail);
+        if (!titleEl || !msgEl) return;
+        const title = titleEl.value.trim();
+        const msg = msgEl.value.trim();
+        if (!title || !msg) {
+          alert('Completa título y mensaje.');
+          return;
+        }
+        const cs = getCourseState(courseId);
+        cs.announcements = cs.announcements || [];
+        cs.announcements.push({ title, msg, date: new Date().toLocaleString() });
+        saveState(teacherState);
+        titleEl.value = '';
+        msgEl.value = '';
+        refreshCurrentPanels();
+        showTempMessage(target, 'Publicado', 1400);
+        return;
+      }
+    });
+
+    // Delegación teclado (Enter/Space) para botones en detail
+    courseDetail.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && (e.target.closest('button') || e.target.matches('input'))) {
+        if (e.target.tagName === 'BUTTON') {
+          e.target.click();
+        } else if (e.target.tagName === 'INPUT') {
+          // nada por defecto
+        }
+      }
+    });
+
+    backBtn.addEventListener('click', () => {
+      courseDetail.classList.add('hidden');
+      courseDetail.setAttribute('aria-hidden', 'true');
+      document.querySelector('.cursos').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Helper: mensaje temporal junto al botón
+    function showTempMessage(elem, text, ms = 1200) {
+      const span = document.createElement('span');
+      span.className = 'temp-msg small muted';
+      span.textContent = text;
+      elem.parentElement && elem.parentElement.appendChild(span);
+      setTimeout(() => span.remove(), ms);
+    }
+
+    // Refrescar paneles (cuando cambia estado guardado)
+    function refreshCurrentPanels() {
+      // re-render current active tab for current course
+      const activePanel = $('.tab-panels .tab-panel:not(.hidden)', courseDetail);
+      if (!activePanel) return;
+      const currentCourseId = courseTitle && courseTitle.textContent ? sampleCourses.find(c=>c.title===courseTitle.textContent)?.id : null;
+      if (!currentCourseId) {
+        // fallback: si usamos texto del id
+        const idFromSubtitle = courseSubtitle.textContent ? courseSubtitle.textContent.split('·')[0].trim() : null;
+        if (idFromSubtitle) {
+          // quitar espacios
+        }
+      }
+      // For simplicity, re-open the course detail (it will re-render tabs)
+      const course = sampleCourses.find(c => c.title === courseTitle.textContent || c.id === (courseTitle.dataset.courseId || ''));
+      // better approach: store lastOpenedCourseId
+      if (window.__lastOpenedCourseId) {
+        openCourseDetailById(window.__lastOpenedCourseId);
+      }
+    }
+
+    /* --------------------------
+       Sidebar interactions (delegación)
+       -------------------------- */
+    sidebarNav.addEventListener('click', (e) => {
+      const item = e.target.closest('.nav-item');
+      if (!item) return;
+      if (item.id === 'btn-logout') {
+        // limpiar sesión local y redirigir (si corresponde)
+        localStorage.removeItem('docenteDNI');
+        localStorage.removeItem('docenteNombre');
+        // opcional: limpiar estado docente
+        // localStorage.removeItem('sc_teacher_state');
+        window.location.href = 'simonclass_login_docentes.html';
+        return;
+      }
+
+      // marcar activo
+      $$('.nav-item', sidebarNav).forEach(n => n.classList.remove('nav-active'));
+      item.classList.add('nav-active');
+
+      const section = item.dataset.section;
+      // si se selecciona "mis-cursos" volvemos a grid
+      if (section === 'mis-cursos') {
+        courseDetail.classList.add('hidden');
+        courseDetail.setAttribute('aria-hidden', 'true');
+        document.querySelector('.cursos').classList.remove('hidden');
+        return;
+      }
+
+      // Otros: abrimos pantalla de detalle reutilizable con tabs de ejemplo/función
+      openSectionDetail(section, item.querySelector('.nav-label') ? item.querySelector('.nav-label').textContent : section);
+    });
+
+    sidebarNav.addEventListener('keydown', (e) => {
+      const item = e.target.closest('.nav-item');
+      if (!item) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        item.click();
+      }
+    });
+
+    // Mapa de secciones para docencia (similar al estudiante)
+    const sectionTabsMap = {
+      'tareas': [
+        { id: 'lista-tareas', label: 'Lista', content: `<div class="info-card"><h3>Tareas</h3><p>Listado de tareas y estado de entregas por curso. Selecciona un curso para gestionar.</p></div>` }
+      ],
+      'subir-clases': [
+        { id: 'subir', label: 'Subir', content: `<div class="info-card"><h3>Subir Clases</h3><p>Utiliza la sección "Mis Cursos" > Gestionar para subir material por curso.</p></div>` }
+      ],
+      'calificaciones': [
+        { id: 'manual', label: 'Manual', content: `<div class="info-card"><h3>Calificaciones</h3><p>Resumen y exportación de notas.</p></div>` }
+      ],
+      'mensajes': [
+        { id: 'inbox', label: 'Bandeja', content: `<div class="info-card"><h3>Mensajes</h3><p>Mensajería interna con estudiantes y directivos.</p></div>` }
+      ],
+      default: [
+        { id: 'overview', label: 'Resumen', content: `<div class="info-card"><h3>Resumen</h3><p>Panel de control docente.</p></div>` }
+      ]
+    };
+
+    function openSectionDetail(sectionKey, labelText) {
+      // preparo título
+      courseTitle.textContent = labelText || sectionKey;
+      courseSubtitle.textContent = `Sección: ${sectionKey}`;
+      document.querySelector('.cursos').classList.add('hidden');
+      courseDetail.classList.remove('hidden');
+      courseDetail.setAttribute('aria-hidden', 'false');
+
+      const tabs = sectionTabsMap[sectionKey] || sectionTabsMap.default;
+      renderTabs(tabs, tabs[0] && tabs[0].id);
+      const firstTabBtn = $('.tabs .tab-button', courseDetail);
+      if (firstTabBtn) firstTabBtn.focus();
+    }
+
+    /* --------------------------
+       Toggle sidebar
+       -------------------------- */
+    sidebarToggle.addEventListener('click', () => {
+      const expanded = sidebarToggle.getAttribute('aria-expanded') === 'true';
+      sidebarToggle.setAttribute('aria-expanded', String(!expanded));
+      document.getElementById('sidebar').classList.toggle('open');
+      document.body.classList.toggle('sidebar-open');
+    });
+
+    /* --------------------------
+       Inicialización
+       -------------------------- */
+    function init() {
+      // cargar nombre docente del login
+      const nombre = localStorage.getItem('docenteNombre') || localStorage.getItem('docente') || 'Docente';
+      if (docenteNombreEl) docenteNombreEl.textContent = nombre;
+
+      renderCourses(sampleCourses);
+
+      // set lastOpenedCourseId por si necesitamos refrescar
+      window.__lastOpenedCourseId = null;
+
+      // Cuando se click en Gestionar, guardamos lastOpenedCourseId
+      grid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-gestion');
+        if (btn) {
+          window.__lastOpenedCourseId = btn.dataset.courseId;
+        }
+      });
+
+      // Esc para cerrar detalle
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !courseDetail.classList.contains('hidden')) {
+          backBtn.click();
+        }
+      });
+    }
+
+    // Ejecutar
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+
+    /* --------------------------
+       Observación: Integración con backend (Firebase / API)
+       - Actualmente todo guarda en localStorage. Para que Estudiante y Docente compartan datos:
+         -> implementa un backend (Firebase Realtime/Firestore, REST API) y reemplaza getCourseState/saveState por llamadas al backend.
+       - Lugar a integrar (ejemplo):
+         // importar firebase + inicializar -> luego:
+         // fetchCourseState(courseId).then(state => { ... });
+         // saveCourseState(courseId, state).then(()=>{...});
+       - Si quieres, te preparo la versión que usa Firebase Realtime DB (te pediré tu config o te muestro cómo integrarla sin exponer claves).
+       -------------------------- */
+
+  })();
+  </script>
+</body>
+</html>

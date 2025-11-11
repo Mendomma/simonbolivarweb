@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - Simón Portal (Administrativo)</title>
+  <link rel="stylesheet" href="../css/simonportal_login_admin.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-box">
+      <!-- Ruta actualizada -->
+      <img src="../assets/images/escuela/administrativos.png" alt="Administrativo" class="login-icon">
+      <h2>Ingreso - Administrativo</h2>
+
+      <form onsubmit="return loginAdmin(event)">
+        <input type="text" id="dni" placeholder="DNI" required />
+        
+        <div class="password-wrapper">
+          <input type="password" id="password" placeholder="Contraseña" required />
+          <span class="toggle-password" onclick="togglePassword()">👁️</span>
+        </div>
+
+        <div class="forgot-password">
+          <a href="#" onclick="mostrarRecuperacion()">¿Olvidaste tu contraseña?</a>
+        </div>
+
+        <button type="submit">Iniciar Sesión</button>
+        <p id="mensaje-error" class="error-text"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal recuperación -->
+  <div id="modal-recuperacion" class="modal" style="display: none;">
+    <div class="modal-contenido">
+      <span class="cerrar" onclick="cerrarModal()">&times;</span>
+      <h3>Recuperar contraseña</h3>
+      <p>Ingresa tu correo institucional para restablecer la contraseña.</p>
+      <input type="email" id="correo-recuperacion" placeholder="Ej: admin@colegio.edu.pe" />
+      <button onclick="enviarRecuperacion()">Enviar</button>
+      <p id="mensaje-recuperacion"></p>
+    </div>
+  </div>
+
+  <!-- Firebase SDK v12 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+    import { getDatabase, ref, child, get } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDIs08ZtL7LrXE_3C9Dvi6JB1iKZiWmBtc",
+      authDomain: "simonlogin-adc88.firebaseapp.com",
+      projectId: "simonlogin-adc88",
+      storageBucket: "simonlogin-adc88.appspot.com",
+      messagingSenderId: "710267399203",
+      appId: "1:710267399203:web:aeb21b42c8828ec1219596",
+      databaseURL: "https://simonlogin-adc88-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Función principal de login
+    window.loginAdmin = async function(event) {
+      event.preventDefault();
+
+      const dni = document.getElementById("dni").value.trim();
+      const clave = document.getElementById("password").value;
+      const mensajeError = document.getElementById("mensaje-error");
+      mensajeError.textContent = "";
+
+      if (!dni || !clave) {
+        mensajeError.textContent = "Por favor, complete todos los campos.";
+        return false;
+      }
+
+      try {
+        const path = `usuarios/administrativo/${dni}`;
+        const snapshot = await get(child(ref(db), path));
+
+        if (!snapshot.exists()) {
+          mensajeError.textContent = "⚠️ Usuario no encontrado.";
+          return;
+        }
+
+        const data = snapshot.val();
+
+        if (data.password !== clave) {
+          mensajeError.textContent = "⚠️ Contraseña incorrecta.";
+          return;
+        }
+
+        if (data.activo === false) {
+          mensajeError.textContent = "⚠️ Usuario inactivo.";
+          return;
+        }
+
+        // Guardar DNI en localStorage
+        localStorage.setItem("usuarioAdmin", dni);
+
+        // Redirección por tipo de administrativo
+        switch (data.tipo_admin) {
+          case "director":
+            window.location.href = "simonportal_ad_director.html";
+            break;
+          case "secretaria":
+            window.location.href = "simonportal_ad_secretaria.html";
+            break;
+          case "administrativo":
+            window.location.href = "simonportal_ad_administrativo.html";
+            break;
+          case "bibliotecaria":
+            window.location.href = "simonportal_ad_bibliotecaria.html";
+            break;
+          default:
+            mensajeError.textContent = "⚠️ Tipo de administrativo desconocido.";
+        }
+
+      } catch (error) {
+        console.error("Error al conectar:", error);
+        mensajeError.textContent = "❌ Error de conexión con la base de datos.";
+      }
+
+      return false;
+    };
+
+    // Mostrar modal recuperación
+    window.mostrarRecuperacion = function () {
+      document.getElementById("modal-recuperacion").style.display = "block";
+    };
+
+    // Cerrar modal
+    window.cerrarModal = function () {
+      document.getElementById("modal-recuperacion").style.display = "none";
+    };
+
+    // Recuperar contraseña (simulado)
+    window.enviarRecuperacion = function () {
+      const correo = document.getElementById("correo-recuperacion").value.trim();
+      const mensaje = document.getElementById("mensaje-recuperacion");
+
+      if (!correo) {
+        mensaje.textContent = "Por favor, ingresa un correo válido.";
+        return;
+      }
+
+      mensaje.textContent = "Se ha enviado un enlace de recuperación al correo.";
+
+      setTimeout(() => {
+        cerrarModal();
+        mensaje.textContent = "";
+        document.getElementById("correo-recuperacion").value = "";
+      }, 3000);
+    };
+
+    // Toggle ver/ocultar contraseña
+    window.togglePassword = function () {
+      const input = document.getElementById("password");
+      input.type = input.type === "password" ? "text" : "password";
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simón Portal - Reporte Mensual</title>
+  <link rel="stylesheet" href="../css/simonportal_docentes.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- Librerías -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas"></script>
+
+  <style>
+    /* Estilo especial para retirados */
+    .retirado {
+      background-color: #f2f2f2 !important;
+      color: #777 !important;
+    }
+  </style>
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+
+    // 🔧 Configuración Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyDIs08ZtL7LrXE_3C9Dvi6JB1iKZiWmBtc",
+      authDomain: "simonlogin-adc88.firebaseapp.com",
+      projectId: "simonlogin-adc88",
+      storageBucket: "simonlogin-adc88.appspot.com",
+      messagingSenderId: "710267399203",
+      appId: "1:710267399203:web:aeb21b42c8828ec1219596",
+      databaseURL: "https://simonlogin-adc88-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const dbRealtime = getDatabase(app);
+
+    let datosProfesor = null;
+    let graficoGeneral = null;
+    let graficoClase = null;
+
+    // 🔹 Función auxiliar
+    function extraerGradoSeccion(seccionTexto) {
+      const numero = parseInt(seccionTexto[0]);
+      const letra = seccionTexto[1];
+      const grados = ["", "primero", "segundo", "tercero", "cuarto", "quinto", "sexto"];
+      return { grado: grados[numero], seccion: letra };
+    }
+
+    // 🔹 Cargar docente
+    async function cargarDatosProfesor() {
+      const dni = localStorage.getItem("usuarioDocente");
+      if (!dni) {
+        window.location.href = "simonportal_login_docentes.html";
+        return;
+      }
+      try {
+        const profesorRef = ref(dbRealtime, `usuarios/docente/${dni}`);
+        const snapshot = await get(profesorRef);
+        if (snapshot.exists()) {
+          datosProfesor = snapshot.val();
+          document.getElementById("bienvenida-text").textContent =
+            `📊 Reporte mensual - Prof. ${datosProfesor.nombre} - ${datosProfesor.seccion}`;
+        }
+      } catch (err) {
+        console.error("Error al cargar profesor:", err);
+      }
+    }
+
+    // ================= CONSULTAR REPORTE MENSUAL ==================
+    window.consultarReporteMes = async function() {
+      const mes = document.getElementById("mesInput").value;
+      if (!mes) return alert("Seleccione un mes");
+      if (!datosProfesor) return;
+
+      const { grado, seccion } = extraerGradoSeccion(datosProfesor.seccion);
+      const rutaEstudiantes = `usuarios/estudiantes/sb_e/${grado}/${seccion}`;
+      const rutaAsistencias = `asistencias_control/estudiantes/${grado}/${seccion}`;
+
+      const contenedor = document.getElementById("tablaAsistenciasMes");
+      contenedor.innerHTML = "";
+
+      try {
+        const snapshot = await getDocs(collection(db, rutaEstudiantes));
+        if (snapshot.empty) {
+          contenedor.innerHTML = "<tr><td colspan='10'>No hay estudiantes registrados.</td></tr>";
+          return;
+        }
+
+        const [year, month] = mes.split("-");
+        const diasMes = new Date(year, month, 0).getDate();
+        const diasEncabezado = Array.from({ length: diasMes }, (_, i) => {
+          const fecha = new Date(year, month - 1, i + 1);
+          const diasSemana = ["D","L","M","M","J","V","S"];
+          return { dia: i + 1, letra: diasSemana[fecha.getDay()], esFinde: (fecha.getDay() === 0 || fecha.getDay() === 6) };
+        });
+
+        // Encabezado
+        let encabezado = `
+          <tr>
+            <th>#</th><th>DNI</th><th>Apellido</th><th>Nombre</th>
+        `;
+        diasEncabezado.forEach(d => {
+          encabezado += `<th style="background:${d.esFinde ? '#ffa94d':'#005599'};color:white">${d.letra}<br>${d.dia}</th>`;
+        });
+        encabezado += `<th>Asistencias</th><th>Faltas</th></tr>`;
+        contenedor.innerHTML = encabezado;
+
+        // Separar activos / inactivos
+        const estudiantesActivos = [];
+        const estudiantesInactivos = [];
+        snapshot.docs.forEach(docSnap => {
+          const data = docSnap.data();
+          if (data.activo === false) estudiantesInactivos.push({ id: docSnap.id, ...data });
+          else estudiantesActivos.push({ id: docSnap.id, ...data });
+        });
+
+        estudiantesActivos.sort((a,b)=>a.apellido.localeCompare(b.apellido));
+        estudiantesInactivos.sort((a,b)=>a.apellido.localeCompare(b.apellido));
+
+        // Obtener asistencias del mes
+        const registrosMes = {};
+        for (let d = 1; d <= diasMes; d++) {
+          const fecha = `${year}-${month}-${String(d).padStart(2, "0")}`;
+          const diaRef = collection(db, `${rutaAsistencias}/${fecha}`);
+          const asistDia = await getDocs(diaRef);
+          asistDia.forEach(a => {
+            if (!registrosMes[a.id]) registrosMes[a.id] = {};
+            registrosMes[a.id][d] = a.data().estado;
+          });
+        }
+
+        let resumen = [];
+        let i = 1;
+
+        // 🟢 Estudiantes activos
+        for (const est of estudiantesActivos) {
+          const registros = registrosMes[est.id] || {};
+          let asistencias = 0, faltas = 0;
+          let fila = `<tr onclick="mostrarGraficoIndividual('${est.apellido}, ${est.nombre}', ${JSON.stringify(registros).replace(/"/g, '&quot;')})">
+            <td>${i++}</td><td>${est.id}</td><td>${est.apellido}</td><td>${est.nombre}</td>`;
+
+          for (let d = 1; d <= diasMes; d++) {
+            const reg = registros[d];
+            const esFinde = diasEncabezado[d-1].esFinde;
+            let simbolo = "";
+            if (reg === "ASISTIÓ") { simbolo = "✅"; asistencias++; }
+            else if (reg === "FALTÓ") { simbolo = "❌"; if (!esFinde) faltas++; }
+            fila += `<td style="text-align:center;background:${esFinde ? '#ffe0b2':''}">${simbolo}</td>`;
+          }
+
+          fila += `<td>${asistencias}</td><td>${faltas}</td></tr>`;
+          contenedor.innerHTML += fila;
+          resumen.push({ nombre: est.nombre, apellido: est.apellido, asistencias, faltas });
+        }
+
+        // ⚪ Estudiantes inactivos (retirados)
+        for (const est of estudiantesInactivos) {
+          let fila = `<tr class="retirado">
+            <td>${i++}</td>
+            <td>${est.id}</td>
+            <td>${est.apellido}</td>
+            <td>${est.nombre}</td>`;
+
+          for (let d = 1; d <= diasMes; d++) {
+            const esFinde = diasEncabezado[d-1].esFinde;
+            fila += `<td style="background:${esFinde ? '#ffe0b2':''};text-align:center;">🚫</td>`;
+          }
+
+          fila += `<td>-</td><td>-</td></tr>`;
+          contenedor.innerHTML += fila;
+        }
+
+        // Actualizar gráficos (solo activos)
+        actualizarGraficos(resumen);
+
+      } catch (err) {
+        console.error("Error al cargar asistencias mensuales:", err);
+      }
+    };
+
+    // ================= GRAFICOS =================
+    function actualizarGraficos(resumen) {
+      const ctxGeneral = document.getElementById("graficoGeneral").getContext("2d");
+      if (graficoGeneral) graficoGeneral.destroy();
+      graficoGeneral = new Chart(ctxGeneral, {
+        type: "bar",
+        data: {
+          labels: resumen.map(e => e.apellido + ", " + e.nombre),
+          datasets: [
+            { label: "Asistencias", data: resumen.map(e => e.asistencias), backgroundColor: "#4caf50" },
+            { label: "Faltas", data: resumen.map(e => e.faltas), backgroundColor: "#f44336" }
+          ]
+        },
+        options: { responsive: true, plugins:{legend:{position:'top'}}, scales:{y:{beginAtZero:true}} }
+      });
+
+      const ctxClase = document.getElementById("graficoClase").getContext("2d");
+      if (graficoClase) graficoClase.destroy();
+      const totalAsistencias = resumen.reduce((sum,e)=>sum+e.asistencias,0);
+      const totalFaltas = resumen.reduce((sum,e)=>sum+e.faltas,0);
+      graficoClase = new Chart(ctxClase, {
+        type: "pie",
+        data: { labels: ["Asistencias", "Faltas"], datasets: [{ data: [totalAsistencias,totalFaltas], backgroundColor:["#4caf50","#f44336"] }] }
+      });
+    }
+
+    // ================= GRAFICO INDIVIDUAL =================
+    window.mostrarGraficoIndividual = function(nombre, registros) {
+      const ctx = document.getElementById("graficoIndividual").getContext("2d");
+      new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: Object.keys(registros),
+          datasets: [{
+            label: nombre,
+            data: Object.values(registros).map(r=> r==="ASISTIÓ"?1:0),
+            borderColor: "#005599",
+            fill: false
+          }]
+        },
+        options:{scales:{y:{ticks:{callback:v=> v===1?"Asistió":"Faltó"},min:0,max:1}}}
+      });
+    };
+
+    // ================= EXPORTAR A EXCEL =================
+    window.exportarExcelMes = async function() {
+      const tabla = document.getElementById("tablaAsistenciasMes");
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet("Reporte Mensual");
+
+      const encabezados = [];
+      tabla.querySelectorAll("tr th").forEach(th => encabezados.push(th.innerText));
+      ws.addRow(encabezados).eachCell(c => {
+        c.font={bold:true,color:{argb:"FFFFFFFF"}};
+        c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"005599"}};
+      });
+
+      tabla.querySelectorAll("tr").forEach((tr, index) => {
+        if (index===0) return;
+        const fila = [];
+        tr.querySelectorAll("td").forEach(td => fila.push(td.innerText));
+        ws.addRow(fila);
+      });
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Reporte_Mensual.xlsx";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    cargarDatosProfesor();
+  </script>
+</head>
+<body>
+  <button class="hamburguesa" onclick="document.querySelector('.sidebar').classList.toggle('active')">☰</button>
+
+  <aside class="sidebar">
+    <div class="logo">Simón<span>Portal</span></div>
+    <ul class="nav">
+      <li><a href="simonportal_docentes.html">🏠 Inicio</a></li>
+      <li><a href="planificacion.html">📝 Planificación</a></li>
+      <li><a href="evaluaciones.html">🧮 Evaluaciones</a></li>
+      <li><a href="portafolio.html">📂 Portafolio</a></li>
+      <li><a href="reportes.html" class="active">📊 Reportes</a></li>
+      <li><a href="tutoria.html">👥 Tutoría</a></li>
+      <li><a href="recursos.html">📚 Recursos</a></li>
+    </ul>
+  </aside>
+
+  <div class="main-content">
+    <header class="header">
+      <div class="bienvenida" id="bienvenida-text">📊 Reporte Mensual</div>
+      <div class="header-right">
+        <button class="btn-small btn-ghost" onclick="window.location.href='simonportal_docentes.html'">🔙 Volver</button>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <h2>📅 Seleccione el mes</h2>
+        <input type="month" id="mesInput" />
+        <button class="btn" onclick="consultarReporteMes()">Consultar</button>
+        <button class="btn" onclick="exportarExcelMes()">📤 Exportar Excel</button>
+      </section>
+
+      <section>
+        <h2>📋 Asistencias del mes</h2>
+        <table class="table" id="tablaAsistenciasMes"></table>
+      </section>
+
+      <section>
+        <h2>📈 Gráfico comparativo de estudiantes</h2>
+        <canvas id="graficoGeneral"></canvas>
+      </section>
+
+      <section>
+        <h2>📊 Gráfico general de la clase</h2>
+        <canvas id="graficoClase"></canvas>
+      </section>
+
+      <section>
+        <h2>👤 Gráfico individual</h2>
+        <canvas id="graficoIndividual"></canvas>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simón Portal - Reporte Diario</title>
+  <link rel="stylesheet" href="../css/simonportal_docentes.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- Librerías -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas"></script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+    import { getFirestore, collection, getDocs, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+
+    // 🔑 Configuración Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyDIs08ZtL7LrXE_3C9Dvi6JB1iKZiWmBtc",
+      authDomain: "simonlogin-adc88.firebaseapp.com",
+      projectId: "simonlogin-adc88",
+      storageBucket: "simonlogin-adc88.appspot.com",
+      messagingSenderId: "710267399203",
+      appId: "1:710267399203:web:aeb21b42c8828ec1219596",
+      databaseURL: "https://simonlogin-adc88-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const dbRealtime = getDatabase(app);
+
+    let datosProfesor = null;
+    let grafico = null;
+
+    // ================= FUNCIONES AUXILIARES =================
+    const mostrarToast = (msg, tipo = "info") => {
+      const toast = document.createElement("div");
+      toast.className = `toast ${tipo}`;
+      toast.textContent = msg;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    };
+
+    const extraerGradoSeccion = (seccionTexto) => {
+      const numero = parseInt(seccionTexto[0], 10);
+      const letra = seccionTexto[1];
+      const grados = ["", "primero", "segundo", "tercero", "cuarto", "quinto", "sexto"];
+      return { grado: grados[numero], seccion: letra };
+    };
+
+    async function cargarDatosProfesor() {
+      const dni = localStorage.getItem("usuarioDocente");
+      if (!dni) return (window.location.href = "simonportal_login_docentes.html");
+
+      try {
+        const profesorRef = ref(dbRealtime, `usuarios/docente/${dni}`);
+        const snapshot = await get(profesorRef);
+        if (snapshot.exists()) {
+          datosProfesor = snapshot.val();
+          document.getElementById("bienvenida-text").textContent =
+            `👨‍🏫 Reporte diario - Prof. ${datosProfesor.nombre} - ${datosProfesor.seccion}`;
+        }
+      } catch (err) {
+        console.error("Error al cargar profesor:", err);
+      }
+    }
+
+    // ================= CONSULTAR REPORTE ==================
+    window.consultarReporteDia = async () => {
+      const fecha = document.getElementById("fechaInput").value;
+      if (!fecha) return mostrarToast("Seleccione una fecha", "error");
+      if (!datosProfesor) return;
+
+      const { grado, seccion } = extraerGradoSeccion(datosProfesor.seccion);
+      const rutaAsistencias = `asistencias_control/estudiantes/${grado}/${seccion}/${fecha}`;
+      const rutaEstudiantes = `usuarios/estudiantes/sb_e/${grado}/${seccion}`;
+
+      const contenedor = document.getElementById("tablaAsistencias");
+      contenedor.innerHTML = `<tr><th>#</th><th>DNI</th><th>Apellido</th><th>Nombre</th><th>Estado</th><th>Hora</th></tr>`;
+
+      let presentes = 0, faltas = 0;
+      try {
+        // 1️⃣ Cargar estudiantes
+        const snapshotEst = await getDocs(collection(db, rutaEstudiantes));
+        if (snapshotEst.empty) {
+          contenedor.innerHTML = "<tr><td colspan='6'>No hay estudiantes registrados.</td></tr>";
+          return;
+        }
+
+        const estudiantesActivos = [];
+        const estudiantesInactivos = [];
+
+        snapshotEst.docs.forEach(d => {
+          const data = d.data();
+          if (data.activo === false) estudiantesInactivos.push({ id: d.id, ...data });
+          else estudiantesActivos.push({ id: d.id, ...data });
+        });
+
+        // Ordenar por apellido
+        estudiantesActivos.sort((a,b)=>a.apellido.localeCompare(b.apellido));
+        estudiantesInactivos.sort((a,b)=>a.apellido.localeCompare(b.apellido));
+
+        // 2️⃣ Cargar asistencias del día
+        const snapshotAsist = await getDocs(collection(db, rutaAsistencias));
+        const asistencias = {};
+        snapshotAsist.forEach(docSnap => {
+          asistencias[docSnap.id] = docSnap.data();
+        });
+
+        const fragment = document.createDocumentFragment();
+        let i = 1;
+
+        // 3️⃣ Mostrar estudiantes activos
+        for (const est of estudiantesActivos) {
+          const registro = asistencias[est.id];
+          let estado = "—", hora = "—", claseEstado = "";
+
+          if (registro) {
+            estado = registro.estado;
+            hora = registro.hora || "—";
+            if (estado === "ASISTIÓ") {
+              presentes++;
+              claseEstado = "asistio";
+              estado = "✅ " + estado;
+            } else if (estado === "FALTÓ") {
+              faltas++;
+              claseEstado = "falto";
+              estado = "❌ " + estado;
+            }
+          }
+
+          const fila = document.createElement("tr");
+          fila.innerHTML = `
+            <td>${i++}</td>
+            <td>${est.id}</td>
+            <td>${est.apellido || ""}</td>
+            <td>${est.nombre || ""}</td>
+            <td class="${claseEstado}">${estado}</td>
+            <td>${hora}</td>`;
+          fragment.appendChild(fila);
+        }
+
+        // 4️⃣ Mostrar estudiantes retirados (inactivos)
+        for (const est of estudiantesInactivos) {
+          const fila = document.createElement("tr");
+          fila.classList.add("retirado");
+          fila.innerHTML = `
+            <td>${i++}</td>
+            <td>${est.id}</td>
+            <td>${est.apellido || ""}</td>
+            <td>${est.nombre || ""}</td>
+            <td style="color:#777;">🚫 RETIRADO</td>
+            <td>—</td>`;
+          fragment.appendChild(fila);
+        }
+
+        contenedor.appendChild(fragment);
+
+        actualizarGrafico(presentes, faltas);
+        actualizarMetrica(presentes, faltas, estudiantesActivos.length);
+
+      } catch (err) {
+        console.error("Error al cargar asistencias:", err);
+        mostrarToast("Error al obtener los datos", "error");
+      }
+    };
+
+    // ================= GRAFICOS Y MÉTRICAS =================
+    function actualizarGrafico(presentes, faltas) {
+      const ctx = document.getElementById("graficoDia").getContext("2d");
+      if (grafico) grafico.destroy();
+      grafico = new Chart(ctx, {
+        type: "pie",
+        data: {
+          labels: ["Presentes", "Faltas"],
+          datasets: [{
+            data: [presentes, faltas],
+            backgroundColor: ["#4caf50", "#f44336"]
+          }]
+        },
+        options: {
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: (context) => {
+                  const total = presentes + faltas;
+                  const valor = context.raw;
+                  const porcentaje = total ? ((valor / total) * 100).toFixed(1) : 0;
+                  return `${context.label}: ${valor} (${porcentaje}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function actualizarMetrica(presentes, faltas, total) {
+      const riesgo = (faltas / total) * 100;
+      document.getElementById("metric-asistencia").textContent = ((presentes / total) * 100).toFixed(1) + "%";
+      document.getElementById("metric-faltas").textContent = faltas;
+      document.getElementById("metric-riesgo").textContent = riesgo.toFixed(1) + "%";
+      document.getElementById("alerta-riesgo").style.display = riesgo > 30 ? "block" : "none";
+    }
+
+    // ================= PUBLICAR Y EXPORTAR =================
+    window.publicarEnClass = async () => {
+      const fecha = document.getElementById("fechaInput").value;
+      if (!fecha) return mostrarToast("Seleccione una fecha primero", "error");
+      try {
+        await setDoc(doc(db, `class_publicaciones/${datosProfesor.seccion}_${fecha}`), {
+          docente: datosProfesor.nombre,
+          seccion: datosProfesor.seccion,
+          fecha: fecha,
+          publicado: true
+        });
+        mostrarToast("✅ Publicado en Simón Class", "success");
+      } catch (err) {
+        console.error("Error al publicar en Class", err);
+        mostrarToast("Error al publicar", "error");
+      }
+    };
+
+    window.exportarExcel = async () => {
+      const tabla = document.getElementById("tablaAsistencias");
+      if (tabla.rows.length <= 1) return mostrarToast("No hay datos para exportar", "error");
+
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet("Reporte Diario");
+
+      const encabezados = Array.from(tabla.querySelectorAll("tr th")).map(th => th.innerText);
+      const headerRow = ws.addRow(encabezados);
+      headerRow.eachCell(cell => {
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "005599" } };
+        cell.font = { bold: true, color: { argb: "FFFFFF" } };
+        cell.alignment = { horizontal: "center" };
+      });
+
+      tabla.querySelectorAll("tr").forEach((tr, index) => {
+        if (index === 0) return;
+        const fila = Array.from(tr.querySelectorAll("td")).map(td => td.innerText);
+        ws.addRow(fila);
+      });
+
+      const canvas = document.getElementById("graficoDia");
+      const imgData = await html2canvas(canvas).then(c => c.toDataURL("image/png"));
+      const imageId = wb.addImage({ base64: imgData, extension: "png" });
+      ws.addImage(imageId, "H8:M25");
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Reporte_Diario.xlsx";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    cargarDatosProfesor();
+  </script>
+
+  <style>
+    /* Estilo especial para estudiantes retirados */
+    .retirado {
+      background-color: #f2f2f2 !important;
+      color: #777 !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="main-content">
+    <header class="header">
+      <div class="bienvenida" id="bienvenida-text">📊 Reporte Diario</div>
+      <div class="perfil">
+        <button aria-label="Volver al menú principal" onclick="window.location.href='simonportal_docentes.html'">🔙</button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="tarjeta animada">
+        <h3>📅 Seleccione la fecha</h3>
+        <input type="date" id="fechaInput" aria-label="Fecha de asistencia" />
+        <button class="btn" onclick="consultarReporteDia()">Consultar</button>
+        <button class="btn" onclick="exportarExcel()">📤 Exportar Excel</button>
+        <button class="btn publicar" onclick="publicarEnClass()">📤 Publicar en Class</button>
+      </section>
+
+      <section class="tarjeta animada">
+        <h3>🎯 Filtros transversales</h3>
+        <label><input type="checkbox"> Inclusión</label>
+        <label><input type="checkbox"> Género</label>
+        <label><input type="checkbox"> Ambiental</label>
+      </section>
+
+      <section class="tarjeta grande animada">
+        <h3>📋 Asistencias del día</h3>
+        <table border="1" id="tablaAsistencias"></table>
+      </section>
+
+      <section class="tarjeta grande animada">
+        <h3>📈 Gráfico del día</h3>
+        <canvas id="graficoDia"></canvas>
+      </section>
+
+      <section class="tarjeta animada">
+        <h3>📊 Métricas pedagógicas</h3>
+        <p>Asistencia: <span id="metric-asistencia">0%</span></p>
+        <p>Faltas: <span id="metric-faltas">0</span></p>
+        <p>Riesgo: <span id="metric-riesgo">0%</span></p>
+        <div id="alerta-riesgo" style="display:none;color:red;font-weight:bold;">⚠️ Alerta: Riesgo alto de inasistencia</div>
+      </section>
+
+      <section class="tarjeta animada">
+        <h3>📝 Notas de sesión</h3>
+        <textarea id="notaSesion" rows="4" style="width:100%" placeholder="Propósito, evidencias, observaciones..."></textarea>
+        <button class="btn" onclick="mostrarToast('📝 Nota guardada','success')">Guardar Nota</button>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

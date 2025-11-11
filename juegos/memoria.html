@@ -1,0 +1,61 @@
+<!-- juegos/memoria.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Juego de Memoria - I.E. 31508</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <button id="toggleDarkMode" class="modo-oscuro-btn">🌙 Modo Oscuro</button>
+
+  <div class="wrapper">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/logo.png" alt="Logo del Colegio" />
+      </div>
+      <nav>
+        <ul>
+          <li><a href="../index.html">Inicio</a></li>
+          <li><a href="../docentes.html">Docentes</a></li>
+          <li><a href="../director.html">Dirección</a></li>
+          <li><a href="../padres.html">Padres</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">I.E. 31508 &copy; 2025</div>
+    </aside>
+
+    <main class="main-content">
+      <header>
+        <h1>Juego de Memoria</h1>
+        <p>Ejercita tu memoria encontrando los pares de cartas.</p>
+      </header>
+
+      <section>
+        <div id="memoria-juego" style="background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+          <!-- Aquí irá el juego interactivo de memoria (puedes añadirlo luego con JS) -->
+          <p style="text-align:center;">[ Aquí se mostrará el juego de cartas de memoria ]</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const toggleButton = document.getElementById("toggleDarkMode");
+    if (localStorage.getItem("modoOscuro") === "true") {
+      document.body.classList.add("dark-mode");
+      toggleButton.textContent = "☀️ Modo Claro";
+    }
+
+    toggleButton.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+      const modoOscuroActivo = document.body.classList.contains("dark-mode");
+      localStorage.setItem("modoOscuro", modoOscuroActivo);
+      toggleButton.textContent = modoOscuroActivo ? "☀️ Modo Claro" : "🌙 Modo Oscuro";
+    });
+  </script>
+</body>
+</html>

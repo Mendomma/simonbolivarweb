@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simón Portal - Reporte de Marcaciones (QR)</title>
+
+  <!-- CSS EXTERNO (TU VAS A ACTUALIZARLO) -->
+  <link rel="stylesheet" href="../css/simonportal_docentes.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- Librerías (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/file-saver/dist/FileSaver.min.js"></script>
+
+  <meta name="theme-color" content="#e6f3ff">
+  <meta name="description" content="Panel de docentes - Simón Portal. Reporte de marcaciones con QR, filtros y exportación a Excel.">
+
+</head>
+<body>
+  <!-- ===========================
+       SIDEBAR / NAV
+       =========================== -->
+  <button class="hamburguesa" onclick="toggleSidebar()" aria-label="Abrir menú">☰</button>
+
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Menú principal">
+    <div class="logo" aria-hidden="true">Simón<span>Portal</span></div>
+    <nav>
+      <ul class="nav" role="menu">
+        <li role="none"><a role="menuitem" href="simonportal_docentes.html">🏠 Inicio</a></li>
+        <li role="none"><a role="menuitem" href="#">📅 Calendario</a></li>
+        <li role="none"><a role="menuitem" href="#">📚 Cursos</a></li>
+        <li role="none"><a role="menuitem" href="#">📝 Asistencias</a></li>
+        <li role="none"><a role="menuitem" href="#" onclick="cerrarSesion()">🚪 Salir</a></li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer" aria-hidden="true">
+      <div class="version">v1.0 · Simón Portal</div>
+    </div>
+  </aside>
+
+  <!-- ===========================
+       MAIN CONTENT
+       =========================== -->
+  <div class="main-content" id="mainContent" role="main">
+    <header class="header" role="banner">
+      <div class="bienvenida" id="bienvenida-docente">👨‍🏫 Bienvenido, Profesor</div>
+      <div class="perfil">
+        <button class="icon-btn" onclick="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión">🚪</button>
+      </div>
+    </header>
+
+    <main class="dashboard" id="dashboardMain">
+      <!-- FILTROS - contenedor principal de filtros separados (vertical) -->
+      <section class="tarjeta tarjeta-filtros" aria-labelledby="titulo-filtros">
+        <h3 id="titulo-filtros">🔍 Filtros de marcaciones</h3>
+
+        <!-- NOTA: cada bloque .filtro-block está pensado para ser una tarjeta vertical separada en CSS -->
+        <div class="filtros-grid">
+          <!-- Bloque: Selección de vista y fecha simple -->
+          <div class="filtro-block" aria-label="Filtro principal - Vista y día">
+            <label for="viewMode" class="filtro-title">Modo de consulta</label>
+            <select id="viewMode" class="small select" onchange="onViewModeChange()" aria-label="Modo de vista">
+              <option value="day">Día</option>
+              <option value="range">Rango (desde - hasta)</option>
+              <option value="month">Mes</option>
+            </select>
+
+            <div class="filtro-item" id="group-day">
+              <label for="fechaDia">Fecha</label>
+              <input type="date" id="fechaDia" class="small" aria-label="Fecha del día">
+            </div>
+
+            <div class="filtro-item controls-hidden" id="group-range">
+              <label>Rango</label>
+              <div style="display:flex; gap:8px;">
+                <input type="date" id="fechaInicio" class="small" aria-label="Fecha inicio">
+                <input type="date" id="fechaFin" class="small" aria-label="Fecha fin">
+              </div>
+            </div>
+
+            <div class="filtro-item controls-hidden" id="group-month">
+              <label for="mesInput">Mes</label>
+              <input type="month" id="mesInput" class="small" aria-label="Mes">
+            </div>
+          </div>
+
+          <!-- Bloque: búsqueda libre -->
+          <div class="filtro-block" aria-label="Filtro búsqueda">
+            <label class="filtro-title" for="filtroTexto">Buscar (DNI/Nombre/Apellido)</label>
+            <input type="text" id="filtroTexto" placeholder="DNI, Nombre o Apellido" class="small search" aria-label="Buscar por texto">
+          </div>
+
+          <!-- Bloque: filtros por estado y tipo -->
+          <div class="filtro-block" aria-label="Filtro por estado y tipo">
+            <label class="filtro-title">Filtro rápido</label>
+
+            <div class="filtro-item">
+              <label for="filtroEstado">Estado</label>
+              <select id="filtroEstado" class="small select" aria-label="Filtrar por estado">
+                <option value="all">Todos</option>
+                <option value="puntual">Puntuales</option>
+                <option value="tarde">Tarde</option>
+                <option value="falta">Falta</option>
+                <option value="retirado">Retirado</option>
+              </select>
+            </div>
+
+            <div class="filtro-item">
+              <label for="filtroTipo">Tipo</label>
+              <select id="filtroTipo" class="small select" aria-label="Filtrar por tipo">
+                <option value="all">Todos</option>
+                <option value="entrada">Entradas</option>
+                <option value="salida">Salidas</option>
+              </select>
+            </div>
+
+            <div class="filtro-acciones" style="margin-top:8px;">
+              <button class="btn" onclick="cargarAsistencias()" aria-label="Consultar marcaciones">Consultar</button>
+              <button class="btn" id="btnExport" onclick="exportarExcel()" aria-label="Exportar a Excel">📤 Exportar Excel</button>
+            </div>
+
+            <div class="help-text" aria-hidden="true">
+              Tip: usa "Rango" para comparar una semana o mes completo. Puedes buscar por DNI o apellido.
+            </div>
+          </div>
+        </div>
+
+        <!-- Métricas (tarjetas pequeñas horizontales) -->
+        <div class="metricas" id="metricasResumen" aria-live="polite" aria-atomic="true" style="margin-top:14px;">
+          <div class="metric"><span class="metric-label">Activos</span><strong id="metric-activos">0</strong></div>
+          <div class="metric"><span class="metric-label">Temprano</span><strong id="metric-puntuales">0</strong></div>
+          <div class="metric"><span class="metric-label">Tarde</span><strong id="metric-tarde">0</strong></div>
+          <div class="metric"><span class="metric-label">Faltas</span><strong id="metric-faltas">0</strong></div>
+        </div>
+      </section>
+
+      <!-- RESULTADOS -->
+      <section class="tarjeta tarjeta-registros" aria-labelledby="titulo-registro">
+        <h3 id="titulo-registro">📋 Registro (detalle)</h3>
+
+        <div class="table-wrapper" style="overflow:auto;">
+          <table id="tablaAsistencias" aria-live="polite" role="table">
+            <thead role="rowgroup">
+              <tr role="row" class="thead-row">
+                <th role="columnheader" class="col-n">#</th>
+                <th role="columnheader" class="col-dni">DNI</th>
+                <th role="columnheader" class="col-ap">Apellidos</th>
+                <th role="columnheader" class="col-nom">Nombres</th>
+                <th role="columnheader" class="col-fecha">Fecha</th>
+                <th role="columnheader" class="col-hora">Hora</th>
+                <th role="columnheader" class="col-tipo">Tipo</th>
+                <th role="columnheader" class="col-estado">Estado</th>
+                <th role="columnheader" class="col-obs">Observación</th>
+                <th role="columnheader" class="col-evento">Evento</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpoTabla" role="rowgroup">
+              <!-- Rellenado por JS (mantuvimos IDs y lógica) -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Paginación simple (stub) -->
+        <div id="paginacion" class="paginacion" style="margin-top:12px; display:flex; gap:8px; align-items:center;">
+          <button id="prevPage" class="small" style="display:none;" onclick="cambiarPagina(-1)">Anterior</button>
+          <div id="pageInfo" style="font-size:0.9rem; color:rgba(0,0,0,0.6);">Página 1</div>
+          <button id="nextPage" class="small" style="display:none;" onclick="cambiarPagina(1)">Siguiente</button>
+        </div>
+      </section>
+
+      <!-- GRAFICO -->
+      <section class="tarjeta tarjeta-grafico" aria-labelledby="titulo-grafico">
+        <h3 id="titulo-grafico">📈 Gráfico</h3>
+        <canvas id="graficoAsistencia" style="max-height:360px;"></canvas>
+      </section>
+
+      <!-- Modal detalle registro (oculto por defecto) -->
+      <div id="modalDetalle" class="modal controls-hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+        <div class="modal-content tarjeta">
+          <h4 id="modalTitulo">Detalle de marcación</h4>
+          <div id="modalBody">
+            <!-- Rellenado por JS -->
+          </div>
+          <div style="margin-top:12px; text-align:right;">
+            <button class="btn" onclick="cerrarModal()">Cerrar</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- TOAST sencillo (reemplaza alert) -->
+  <div id="toast" aria-live="polite" aria-atomic="true" style="position:fixed; right:18px; bottom:18px; display:none; z-index:2000;">
+    <div id="toastContent" class="tarjeta" style="padding:10px 14px; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,0.12); background:#fff;"></div>
+  </div>
+
+  <!-- ===========================
+       LÓGICA (JS) - incluido en HTML (sin cambios en la lógica: lo mantuve igual que tu versión)
+       =========================== -->
+  <script type="module">
+    /**************************************************************************
+     * Simón Portal - Registro de Marcaciones
+     * JavaScript integrado (manteniendo tus funciones originales)
+     *
+     * - Conserva la lógica de Firebase / Firestore;
+     * - Añade pequeños helpers UI (toast, modal, paginación stub);
+     * - No se modifica la estructura de datos ni rutas.
+     **************************************************************************/
+
+    // ---------- Firebase imports ----------
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+    import {
+      getFirestore, collection, getDocs, doc, getDoc
+    } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+    // ---------- Config (misma que usas) ----------
+    const firebaseConfig = {
+      apiKey: "AIzaSyDIs08ZtL7LrXE_3C9Dvi6JB1iKZiWmBtc",
+      authDomain: "simonlogin-adc88.firebaseapp.com",
+      projectId: "simonlogin-adc88",
+      storageBucket: "simonlogin-adc88.appspot.com",
+      messagingSenderId: "710267399203",
+      appId: "1:710267399203:web:aeb21b42c8828ec1219596",
+      databaseURL: "https://simonlogin-adc88-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const dbRealtime = getDatabase(app);
+    const db = getFirestore(app);
+
+    // ---------- Estado local ----------
+    let datosProfesor = null;
+    let listaEstudiantes = []; // [{id, nombre, apellido, activo, horario:{entrada,salida}, turno}]
+    let grafico = null;
+
+    // Paginación (stub para futuras mejoras)
+    let paginaActual = 1;
+    const filasPorPagina = 200;
+
+    // Ajustes de puntualidad (modifica aquí si quieres otros umbrales)
+    const TOLERANCIA_MATUTINA = 20; // minutos tolerados desde horaEntrada (ej. 07:30 + 20 => 07:50)
+    const TOLERANCIA_TARDES = 20; // minutos tolerados en tarde (ej. 12:40 + 20 => 13:00)
+
+    // ---------- Helpers UI ----------
+    window.toggleSidebar = () => {
+      const sb = document.getElementById('sidebar');
+      sb.classList.toggle('active');
+      document.getElementById('mainContent').classList.toggle('with-sidebar');
+    };
+
+    window.cerrarSesion = () => {
+      localStorage.removeItem("usuarioDocente");
+      window.location.href = "simonportal_login_docentes.html";
+    };
+
+    // Reemplaza alert con un toast simple
+    function mostrarToast(msg, timeout = 3000) {
+      try {
+        const toast = document.getElementById("toast");
+        const content = document.getElementById("toastContent");
+        content.textContent = msg;
+        toast.style.display = "block";
+        setTimeout(() => {
+          toast.style.opacity = "1";
+        }, 20);
+        // hide
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          setTimeout(() => { toast.style.display = "none"; }, 300);
+        }, timeout);
+      } catch (e) {
+        // fallback
+        alert(msg);
+      }
+    }
+
+    // Modal detalle
+    function abrirModal(html) {
+      const modal = document.getElementById("modalDetalle");
+      const body = document.getElementById("modalBody");
+      body.innerHTML = html || "<div>No hay detalles</div>";
+      modal.classList.remove("controls-hidden");
+      modal.style.display = "block";
+    }
+    function cerrarModal() {
+      const modal = document.getElementById("modalDetalle");
+      modal.classList.add("controls-hidden");
+      modal.style.display = "none";
+    }
+    window.cerrarModal = cerrarModal;
+
+    // Paginación (simplificada)
+    function cambiarPagina(delta) {
+      paginaActual += delta;
+      if (paginaActual < 1) paginaActual = 1;
+      // Actualmente no estamos almacenando versiones paginadas del resultado; es un stub
+      document.getElementById("pageInfo").textContent = `Página ${paginaActual}`;
+    }
+    window.cambiarPagina = cambiarPagina;
+
+    // Extra helper: formateo hora segura
+    function formatHora(hora) {
+      if (!hora) return "-";
+      return hora;
+    }
+
+    // Extra helper: safe text
+    function safe(str) {
+      return String(str || "");
+    }
+
+    // ---------- Funciones originales (conservadas) ----------
+    function extraerGradoSeccion(seccionTexto) {
+      // acepta "2B" o "4A" etc
+      const s = (seccionTexto || "").trim();
+      const numero = parseInt(s.charAt(0) || "0", 10);
+      const letra = (s.charAt(1) || "A");
+      const grados = ["", "primero", "segundo", "tercero", "cuarto", "quinto", "sexto"];
+      return { grado: grados[numero] || seccionTexto, seccion: letra };
+    }
+
+    // Cargar datos del docente (desde Realtime DB)
+    async function cargarDatosProfesor() {
+      const dni = localStorage.getItem("usuarioDocente");
+      if (!dni) {
+        window.location.href = "simonportal_login_docentes.html";
+        return;
+      }
+
+      try {
+        const profesorRef = ref(dbRealtime, `usuarios/docente/${dni}`);
+        const snapshot = await get(profesorRef);
+        if (snapshot.exists()) {
+          datosProfesor = snapshot.val();
+          datosProfesor.dni = dni;
+          document.getElementById("bienvenida-docente").textContent =
+            `👨‍🏫 Bienvenido, Prof. ${datosProfesor.nombre} - ${datosProfesor.seccion}`;
+          // Precargar lista de estudiantes del aula
+          const { grado, seccion } = extraerGradoSeccion(datosProfesor.seccion);
+          await cargarListaEstudiantes(grado, seccion);
+        } else {
+          mostrarToast("No se encontró info del docente. Reingrese.");
+        }
+      } catch (err) {
+        console.error(err);
+        mostrarToast("Error cargando datos del docente");
+      }
+    }
+
+    // Cargar lista completa de estudiantes (incluye activo/inactivo y horario si existe)
+    async function cargarListaEstudiantes(grado, seccion) {
+      listaEstudiantes = [];
+      try {
+        const ruta = `usuarios/estudiantes/sb_e/${grado}/${seccion}`;
+        const snap = await getDocs(collection(db, ruta));
+        if (snap.empty) {
+          listaEstudiantes = [];
+          return;
+        }
+        // Recorrer y obtener horario si existe (document horario/data)
+        for (const docSnap of snap.docs) {
+          const data = docSnap.data();
+          const id = docSnap.id;
+          const activo = data.activo !== false; // default true
+          let horario = null;
+          try {
+            // intenta leer /horario/data si existe
+            const horarioDoc = await getDoc(doc(db, `${ruta}/${id}/horario/data`));
+            if (horarioDoc.exists()) horario = horarioDoc.data();
+          } catch (e) {
+            // ignore
+          }
+          listaEstudiantes.push({
+            id,
+            nombre: data.nombre || "",
+            apellido: data.apellido || "",
+            activo,
+            horario,
+            turno: data.turno || "" // fallback
+          });
+        }
+
+        // ordenar: activos primero alfabeticamente, luego inactivos
+        listaEstudiantes.sort((a,b) => {
+          if (a.activo !== b.activo) return (a.activo ? -1 : 1);
+          return (a.apellido || "").localeCompare(b.apellido || "");
+        });
+
+      } catch (err) {
+        console.error("Error cargando estudiantes:", err);
+      }
+    }
+
+    // Util: iterar fechas entre start and end inclusive
+    function* fechasEntre(startDate, endDate) {
+      const cur = new Date(startDate);
+      const end = new Date(endDate);
+      // normalizar horas para evitar problemas con timezone
+      cur.setHours(0,0,0,0);
+      end.setHours(0,0,0,0);
+      while (cur <= end) {
+        yield new Date(cur);
+        cur.setDate(cur.getDate() + 1);
+      }
+    }
+
+    // Convierte "HH:MM:SS" o "HH:MM" a minutos desde medianoche
+    function minutosDesdeMedianoche(horaStr) {
+      if (!horaStr) return null;
+      try {
+        const p = horaStr.split(":").map(x=>parseInt(x,10));
+        if (!p.length) return null;
+        return (p[0]||0)*60 + (p[1]||0);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Determina estado (PUNTUAL/TARDE/FALTA) dada una hora y el horario del alumno o por turno
+    function determinarEstadoPorHora(horaRegistro, estudiante) {
+      // horaRegistro: "14:18:05" -> convert to minutes since midnight
+      if (!horaRegistro) return "FALTA";
+
+      const minutosRegistro = minutosDesdeMedianoche(horaRegistro);
+      if (minutosRegistro === null) return "FALTA";
+
+      // Preferir horario del estudiante si existe
+      let entradaStr = estudiante.horario?.entrada;
+      // Si no existe horario, usar por turno (valores por defecto)
+      if (!entradaStr) {
+        const turno = String(estudiante.turno || "").toLowerCase();
+        if (turno.includes("tarde") || turno.includes("vespertino")) {
+          // default tarde
+          entradaStr = "12:45";
+        } else {
+          // default mañana
+          entradaStr = "07:30";
+        }
+      }
+
+      const minutosEntrada = minutosDesdeMedianoche(entradaStr);
+      if (minutosEntrada === null) {
+        // fallback hardcoded
+        return minutosRegistro <= (7*60 + 50) ? "PUNTUAL" : "TARDE";
+      }
+
+      // elegir tolerancia según turno detectado (aprox)
+      const turnoLower = String(estudiante.turno || "").toLowerCase();
+      const tolerancia = (turnoLower.includes("tarde") ? TOLERANCIA_TARDES : TOLERANCIA_MATUTINA);
+
+      if (minutosRegistro <= minutosEntrada + tolerancia) return "PUNTUAL";
+      return "TARDE";
+    }
+
+    // Lee la colección de asistencias para un path dado (asistencias/{fecha}/estudiantes/{grado}/{seccion})
+    // Devuelve un objeto { dni: { registros: [ {hora, estado, observacion, tipo_evento, registrado_por, fecha} ] , docData } }
+    async function obtenerRegistrosPorFecha(fecha, grado, seccion) {
+      const resultado = {};
+      try {
+        const path = `asistencias/${fecha}/estudiantes/${grado}/${seccion}`;
+        const colRef = collection(db, path);
+        const snap = await getDocs(colRef);
+        snap.forEach(docSnap => {
+          const data = docSnap.data();
+          const dni = docSnap.id;
+          // inicializa
+          if (!resultado[dni]) resultado[dni] = { registros: [], docData: data };
+
+          // si hay array 'registros' lo uso, si no uso propiedades directas
+          const arrayRegs = data.registros || [];
+          if (Array.isArray(arrayRegs) && arrayRegs.length) {
+            arrayRegs.forEach(r => {
+              resultado[dni].registros.push({
+                fecha,
+                hora: r.hora || "",
+                estado: (r.estado || "").toString(),
+                observacion: r.observacion || "",
+                tipo_evento: r.tipo_evento || "",
+                registrado_por: r.registrado_por || ""
+              });
+            });
+          } else {
+            // caso: documento guarda directamente estado/hora
+            const registroDirecto = {
+              fecha,
+              hora: data.hora || "",
+              estado: data.estado || "",
+              observacion: data.observacion || "",
+              tipo_evento: data.tipo_evento || "",
+              registrado_por: data.registrado_por || ""
+            };
+            // si hay al menos hora o estado, lo agregamos
+            if (registroDirecto.hora || registroDirecto.estado) {
+              resultado[dni].registros.push(registroDirecto);
+            }
+          }
+        });
+      } catch (err) {
+        console.error("Error leyendo registros fecha", fecha, err);
+      }
+      return resultado;
+    }
+
+    // Normaliza el estado de un registro (puede venir con 'estado' texto o solo hora)
+    function normalizarEstadoRegistro(r, alumno) {
+      let estado = (r.estado || '').toString().toUpperCase();
+      if (!estado || estado === 'PRESENTE' || estado === 'ASISTIO' || estado === 'ASISTIÓ') {
+        // si no tiene estado, determinamos por hora
+        estado = determinarEstadoPorHora(r.hora, alumno);
+      } else {
+        // sustituir variaciones
+        if (estado === 'ASISTIÓ' || estado === 'ASISTIO' || estado === 'PRESENTE' || estado === 'PUNTUAL') estado = 'PUNTUAL';
+        if (estado === 'FALTÓ' || estado === 'FALTO' || estado === 'FALTA') estado = 'FALTA';
+        if (estado === 'TARDE') estado = 'TARDE';
+      }
+      return estado;
+    }
+
+    // Detecta tipo de evento por el campo tipo_evento o por el texto del registro
+    function detectarTipoPorEvento(r) {
+      const t = (r.tipo_evento || "").toString().toUpperCase();
+      if (!t) {
+        // inferir por hora: si primera marcación del día se puede considerar ENTRADA pero eso es heurístico; devolvemos '-'
+        return '-';
+      }
+      if (t.includes('ENTR') || t.includes('IN') ) return 'ENTRADA';
+      if (t.includes('SAL') || t.includes('OUT')) return 'SALIDA';
+      return t;
+    }
+
+    // Actualizar gráfico (pie)
+    function actualizarGrafico(p, t, f) {
+      const ctx = document.getElementById("graficoAsistencia").getContext("2d");
+      if (grafico) grafico.destroy();
+      grafico = new Chart(ctx, {
+        type: "pie",
+        data: {
+          labels: ["Puntuales","Tarde","Faltas"],
+          datasets: [{ data: [p,t,f], backgroundColor: ["#4caf50","#ffc107","#f44336"] }]
+        },
+        options: { responsive:true, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    // Cambio de vista (mostrar/ocultar controles)
+    function onViewModeChange() {
+      const mode = document.getElementById("viewMode").value;
+      document.getElementById("group-day").classList.toggle("controls-hidden", mode !== 'day');
+      document.getElementById("group-range").classList.toggle("controls-hidden", mode !== 'range');
+      document.getElementById("group-month").classList.toggle("controls-hidden", mode !== 'month');
+    }
+    // inicializar vista
+    onViewModeChange();
+
+    // ---------- Cargar asistencias principal (conservada casi intacta) ----------
+    async function cargarAsistencias() {
+      if (!datosProfesor) return mostrarToast("No hay datos del profesor cargados.");
+      const viewMode = document.getElementById("viewMode").value;
+      const filtroTexto = (document.getElementById("filtroTexto").value || "").trim().toLowerCase();
+      const filtroEstado = document.getElementById("filtroEstado").value;
+      const filtroTipo = document.getElementById("filtroTipo").value;
+
+      const { grado, seccion } = extraerGradoSeccion(datosProfesor.seccion);
+
+      // decidir fechas a consultar
+      let fechas = [];
+      if (viewMode === "day") {
+        const f = document.getElementById("fechaDia").value;
+        if (!f) return mostrarToast("Seleccione la fecha");
+        fechas = [f];
+      } else if (viewMode === "range") {
+        const inicio = document.getElementById("fechaInicio").value;
+        const fin = document.getElementById("fechaFin").value;
+        if (!inicio || !fin) return mostrarToast("Seleccione rango desde/hasta");
+        for (const d of fechasEntre(inicio, fin)) fechas.push(d.toISOString().split("T")[0]);
+      } else if (viewMode === "month") {
+        const m = document.getElementById("mesInput").value;
+        if (!m) return mostrarToast("Seleccione mes");
+        const [year, month] = m.split("-");
+        const dias = new Date(year, month, 0).getDate();
+        for (let d=1; d<=dias; d++) {
+          const dd = `${year}-${String(month).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+          fechas.push(dd);
+        }
+      }
+
+      // precarga de estudiantes si no hay
+      if (!listaEstudiantes.length) {
+        await cargarListaEstudiantes(grado, seccion);
+      }
+
+      // Crear mapa inicial con todos los alumnos (todos aparecen aunque no tengan marcación)
+      const resultadoPorAlumno = {};
+      listaEstudiantes.forEach(st => { resultadoPorAlumno[st.id] = { alumno: st, registros: [] }; });
+
+      try {
+        // Para performance, leer todas las fechas en paralelo con Promise.all
+        const promesas = fechas.map(f => obtenerRegistrosPorFecha(f, grado, seccion));
+        const resultadosPorFecha = await Promise.all(promesas);
+
+        // Combinar resultados por fecha
+        for (const mapFecha of resultadosPorFecha) {
+          for (const dni in mapFecha) {
+            if (!resultadoPorAlumno[dni]) {
+              // estudiante no estaba en la lista local (pudo ser agregado manualmente en otra parte)
+              resultadoPorAlumno[dni] = { alumno: { id: dni, nombre: mapFecha[dni].docData?.nombre || "", apellido: mapFecha[dni].docData?.apellido || "", activo: true, horario: null }, registros: [] };
+            }
+            // concatenar registros
+            resultadoPorAlumno[dni].registros.push(...mapFecha[dni].registros);
+          }
+        }
+
+        // Construir listado ordenado incluyendo alumnos que no están en listaEstudiantes (si los hay)
+        const listadoOrdenado = [...listaEstudiantes];
+        for (const dni in resultadoPorAlumno) {
+          if (!listadoOrdenado.find(s => s.id === dni)) {
+            listadoOrdenado.push(resultadoPorAlumno[dni].alumno);
+          }
+        }
+        // sort: activos first, then apellido
+        listadoOrdenado.sort((a,b)=>{
+          const aAct = a.activo !== false;
+          const bAct = b.activo !== false;
+          if (aAct !== bAct) return aAct ? -1 : 1;
+          return (a.apellido||"").localeCompare(b.apellido||"");
+        });
+
+        // Generación de filas: por cada alumno y por cada fecha mostrar filas (si hay 0 registros -> FALTA por cada fecha)
+        const cuerpo = [];
+        let contador = 1;
+        // contadores para métricas (solo contando alumnos activos)
+        let totalActivos = 0, puntuales = 0, tardes = 0, faltas = 0;
+
+        for (const alumno of listadoOrdenado) {
+          const dni = alumno.id;
+          const datosAlumno = resultadoPorAlumno[dni] || { alumno, registros: [] };
+          const registros = datosAlumno.registros || [];
+
+          // validar activo/inactivo
+          const isActivo = alumno.activo !== false;
+
+          if (!isActivo) {
+            // Retirado -> mostrar simplemente una fila RETIRADO (si tiene registros, también los listamos)
+            if (!registros.length) {
+              cuerpo.push({
+                clase: 'retirado',
+                nro: contador++,
+                dni,
+                apellido: alumno.apellido || "",
+                nombre: alumno.nombre || "",
+                fecha: '-',
+                hora: '-',
+                tipo: '-',
+                estado: 'RETIRADO',
+                observacion: '',
+                evento: ''
+              });
+            } else {
+              registros.forEach(r => {
+                const estado = normalizarEstadoRegistro(r, alumno);
+                cuerpo.push({
+                  clase: 'retirado ' + (estado === 'PUNTUAL' ? 'puntual' : (estado === 'TARDE' ? 'tarde' : 'falta')),
+                  nro: contador++,
+                  dni,
+                  apellido: alumno.apellido || "",
+                  nombre: alumno.nombre || "",
+                  fecha: r.fecha,
+                  hora: r.hora || '-',
+                  tipo: (r.tipo_evento || '').toString() || detectarTipoPorEvento(r),
+                  estado,
+                  observacion: r.observacion || '',
+                  evento: r.tipo_evento || ''
+                });
+              });
+            }
+            continue; // no contar en métricas
+          }
+
+          // Activo -> contamos
+          totalActivos++;
+
+          // Si no hay registros para ese alumno en todo el rango -> marcar faltas por cada fecha consultada
+          if (!registros.length) {
+            // generar una fila por cada fecha consultada (para mayor detalle)
+            for (const fecha of fechas) {
+              cuerpo.push({
+                clase: 'falta',
+                nro: contador++,
+                dni,
+                apellido: alumno.apellido || "",
+                nombre: alumno.nombre || "",
+                fecha,
+                hora: '-',
+                tipo: '-',
+                estado: 'FALTA',
+                observacion: '',
+                evento: ''
+              });
+              faltas++;
+            }
+            continue;
+          }
+
+          // Si hay registros -> agregarlos (uno por registro). IMPORTANTE: Un alumno puede tener múltiples registros (entrada y salida)
+          // Ordenamos los registros por hora ascendente para mostrar coherente
+          registros.sort((a,b) => {
+            const ma = minutosDesdeMedianoche(a.hora) || 0;
+            const mb = minutosDesdeMedianoche(b.hora) || 0;
+            return ma - mb;
+          });
+
+          // Por cada fecha consultada: si no está en fechasConRegistro -> FALTA; si está -> listar registros que correspondan
+          for (const fecha of fechas) {
+            const regsEnFecha = registros.filter(r => r.fecha === fecha);
+            if (!regsEnFecha.length) {
+              // falta en esta fecha
+              cuerpo.push({
+                clase: 'falta',
+                nro: contador++,
+                dni,
+                apellido: alumno.apellido || "",
+                nombre: alumno.nombre || "",
+                fecha,
+                hora: '-',
+                tipo: '-',
+                estado: 'FALTA',
+                observacion: '',
+                evento: ''
+              });
+              faltas++;
+            } else {
+              // listar cada registro de esa fecha
+              regsEnFecha.forEach(r => {
+                const estado = normalizarEstadoRegistro(r, alumno);
+                if (estado === 'PUNTUAL') puntuales++;
+                else if (estado === 'TARDE') tardes++;
+                else if (estado === 'FALTA') faltas++;
+
+                cuerpo.push({
+                  clase: estado === 'PUNTUAL' ? 'puntual' : (estado === 'TARDE' ? 'tarde' : 'falta'),
+                  nro: contador++,
+                  dni,
+                  apellido: alumno.apellido || "",
+                  nombre: alumno.nombre || "",
+                  fecha: r.fecha,
+                  hora: r.hora || '-',
+                  tipo: (r.tipo_evento || '').toString() || detectarTipoPorEvento(r),
+                  estado,
+                  observacion: r.observacion || '',
+                  evento: r.tipo_evento || ''
+                });
+              });
+            }
+          }
+        }
+
+        // Ahora aplicar filtros visuales (search, estado, tipo)
+        const filtroTextoLC = filtroTexto;
+        const filtroEstadoSel = filtroEstado;
+        const filtroTipoSel = filtroTipo;
+
+        const filasFiltradas = cuerpo.filter(row => {
+          // buscar texto
+          const hayTexto = !filtroTextoLC || (
+            String(row.dni).toLowerCase().includes(filtroTextoLC) ||
+            (row.nombre||"").toLowerCase().includes(filtroTextoLC) ||
+            (row.apellido||"").toLowerCase().includes(filtroTextoLC)
+          );
+          // estado filter
+          let estadoOk = true;
+          if (filtroEstadoSel !== 'all') {
+            if (filtroEstadoSel === 'puntual') estadoOk = row.estado === 'PUNTUAL';
+            else if (filtroEstadoSel === 'tarde') estadoOk = row.estado === 'TARDE';
+            else if (filtroEstadoSel === 'falta') estadoOk = row.estado === 'FALTA';
+            else if (filtroEstadoSel === 'retirado') estadoOk = row.estado === 'RETIRADO' || (row.clase||"").includes('retirado');
+          }
+          // tipo filter
+          let tipoOk = true;
+          if (filtroTipoSel !== 'all') {
+            const tipoRow = (row.tipo || "").toLowerCase();
+            if (filtroTipoSel === 'entrada') tipoOk = tipoRow.includes('entra') || tipoRow === 'entrada';
+            if (filtroTipoSel === 'salida') tipoOk = tipoRow.includes('salid') || tipoRow === 'salida';
+          }
+          return hayTexto && estadoOk && tipoOk;
+        });
+
+        // Render tabla
+        const tbody = document.getElementById("cuerpoTabla");
+        tbody.innerHTML = "";
+        for (const r of filasFiltradas) {
+          const tr = document.createElement("tr");
+          tr.className = r.clase;
+          tr.innerHTML = `
+            <td>${r.nro}</td>
+            <td>${r.dni}</td>
+            <td>${r.apellido}</td>
+            <td>${r.nombre}</td>
+            <td>${r.fecha}</td>
+            <td>${r.hora}</td>
+            <td>${r.tipo || '-'}</td>
+            <td>${r.estado}</td>
+            <td>${r.observacion || ''}</td>
+            <td>${r.evento || ''}</td>
+          `;
+          // click to open modal with more details
+          tr.addEventListener('dblclick', () => {
+            abrirModal(`
+              <div>
+                <strong>${safe(r.nombre)} ${safe(r.apellido)}</strong><br/>
+                DNI: ${safe(r.dni)}<br/>
+                Fecha: ${safe(r.fecha)} - Hora: ${safe(r.hora)}<br/>
+                Tipo: ${safe(r.tipo)} - Estado: ${safe(r.estado)}<br/>
+                Observación: ${safe(r.observacion)}<br/>
+                Evento: ${safe(r.evento)}
+              </div>
+            `);
+          });
+          tbody.appendChild(tr);
+        }
+
+        // Actualizar métricas (recalculadas para filas filtrados? Conservaremos métricas globales calculadas arriba)
+        // (Las métricas mostradas corresponden al conteo global realizado: totalActivos, puntuales, tardes, faltas)
+        document.getElementById("metric-activos").textContent = totalActivos;
+        document.getElementById("metric-puntuales").textContent = puntuales;
+        document.getElementById("metric-tarde").textContent = tardes;
+        document.getElementById("metric-faltas").textContent = faltas;
+
+        // Actualizar gráfico
+        actualizarGrafico(puntuales, tardes, faltas);
+
+        // Ajustar control de paginación (stub)
+        document.getElementById("pageInfo").textContent = `Registros: ${filasFiltradas.length}`;
+        document.getElementById("prevPage").style.display = "none";
+        document.getElementById("nextPage").style.display = "none";
+
+      } catch (err) {
+        console.error("Error cargando asistencias:", err);
+        mostrarToast("Error al obtener asistencias (revisa consola).");
+      }
+    }
+
+    // Exportar Excel: detalle + resumen
+    async function exportarExcel() {
+      const tbody = document.getElementById("cuerpoTabla");
+      if (!tbody || !tbody.children.length) return mostrarToast("No hay datos para exportar");
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet("Detalle");
+
+      // Encabezados
+      ws.columns = [
+        { header: "#", key: "n", width: 5 },
+        { header: "DNI", key: "dni", width: 12 },
+        { header: "Apellidos", key: "apellido", width: 25 },
+        { header: "Nombres", key: "nombre", width: 25 },
+        { header: "Fecha", key: "fecha", width: 12 },
+        { header: "Hora", key: "hora", width: 10 },
+        { header: "Tipo", key: "tipo", width: 10 },
+        { header: "Estado", key: "estado", width: 12 },
+        { header: "Observación", key: "obs", width: 20 },
+        { header: "Evento", key: "evento", width: 14 }
+      ];
+      // encabezado estilo
+      ws.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
+      ws.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF005599" } };
+
+      // filas
+      Array.from(tbody.children).forEach((tr, idx)=>{
+        const cols = Array.from(tr.querySelectorAll("td")).map(td => td.innerText);
+        const row = ws.addRow({
+          n: cols[0], dni: cols[1], apellido: cols[2], nombre: cols[3],
+          fecha: cols[4], hora: cols[5], tipo: cols[6], estado: cols[7], obs: cols[8], evento: cols[9]
+        });
+
+        // color por estado
+        const estado = (cols[7]||"").toUpperCase();
+        let color = null;
+        if (estado.includes("PUNTUAL") || estado.includes("PRESENTE")) color = "FF4CAF50";
+        else if (estado.includes("TARDE")) color = "FFFFC107";
+        else if (estado.includes("FALTA")) color = "FFF44336";
+        else if (estado.includes("RETIRADO")) color = "FF9E9E9E";
+
+        if (color) {
+          // color en columna 'estado'
+          const idxEstado = ws.columns.findIndex(c => c.key === "estado") + 1;
+          try { row.getCell(idxEstado).fill = { type: "pattern", pattern: "solid", fgColor: { argb: color } }; } catch (_){}
+        }
+      });
+
+      // Hoja resumen
+      const wsSum = wb.addWorksheet("Resumen");
+      wsSum.addRow(["Métrica","Valor"]);
+      wsSum.addRow(["Activos", document.getElementById("metric-activos").textContent]);
+      wsSum.addRow(["Puntuales", document.getElementById("metric-puntuales").textContent]);
+      wsSum.addRow(["Tarde", document.getElementById("metric-tarde").textContent]);
+      wsSum.addRow(["Faltas", document.getElementById("metric-faltas").textContent]);
+
+      // Mostrar feedback breve
+      const btn = document.getElementById("btnExport");
+      btn.disabled = true;
+      btn.textContent = "Generando...";
+
+      try {
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        saveAs(blob, `asistencias_${datosProfesor?.seccion || 'aula' }.xlsx`);
+        mostrarToast("Exportación generada ✅");
+      } catch (e) {
+        console.error("Error exportando", e);
+        mostrarToast("Error generando Excel (revisa consola).");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "📤 Exportar Excel";
+      }
+    }
+
+    // ---------- Inicialización ----------
+    // Cargar datos profesor al arrancar
+    cargarDatosProfesor();
+
+    // Export functions to window for buttons
+    window.cargarAsistencias = cargarAsistencias;
+    window.exportarExcel = exportarExcel;
+    window.onViewModeChange = onViewModeChange;
+
+    // Pequeño atajo de teclado para abrir/ocultar sidebar (Ctrl+B)
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && (e.key === 'b' || e.key === 'B')) {
+        e.preventDefault();
+        toggleSidebar();
+      }
+      // Ctrl+F para buscar
+      if (e.ctrlKey && (e.key === 'f' || e.key === 'F')) {
+        const el = document.getElementById("filtroTexto");
+        if (el) { el.focus(); el.select(); e.preventDefault(); }
+      }
+    });
+
+    // Mejor manejo de inputs: cuando se selecciona 'day', colocar fecha actual por defecto
+    (function prefillDates() {
+      const fechaDia = document.getElementById("fechaDia");
+      if (fechaDia && !fechaDia.value) {
+        const hoy = new Date().toISOString().split('T')[0];
+        fechaDia.value = hoy;
+      }
+      const mes = document.getElementById("mesInput");
+      if (mes && !mes.value) {
+        const d = new Date();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        mes.value = `${d.getFullYear()}-${mm}`;
+      }
+    })();
+
+    // Asegurar que el canvas tenga un tamaño mínimo (si el CSS no lo define)
+    window.addEventListener('load', () => {
+      const c = document.getElementById("graficoAsistencia");
+      if (c) {
+        c.style.maxHeight = c.style.maxHeight || "360px";
+      }
+    });
+
+  </script>
+
+  <!-- FIN DEL ARCHIVO HTML -->
+</body>
+</html>

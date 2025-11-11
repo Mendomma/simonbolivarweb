@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simón Portal - Docentes (Actualizado)</title>
+  <meta name="description" content="Portal docente Simón Bolívar: gestión de planificación, evaluaciones, reportes y tutoría." />
+  <meta name="keywords" content="Simón Portal, docentes, planificación, reportes, tutoría, educación" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       Simón Portal - CSS integrado (versión para HTML único)
+       ========================================================================== */
+
+    :root{
+      --bg: #f0f4fa;
+      --surface: #ffffff;
+      --surface-2: #fbfdff;
+      --primary: #003366;
+      --primary-600: #0b3a66;
+      --primary-dark: #002244;
+      --accent: #ff5a5a;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+      --muted: #6b7280;
+      --text: #0f172a;
+      --glass: rgba(255,255,255,0.62);
+      --radius: 14px;
+      --sm-radius: 10px;
+      --shadow-soft: 0 6px 20px rgba(16,24,40,0.06);
+      --shadow-deep: 0 14px 40px rgba(2,6,23,0.12);
+      --card-elevation: 0 8px 24px rgba(3,27,85,0.08);
+      --focus-ring: rgba(3,27,85,0.14);
+      --transition: 250ms cubic-bezier(.2,.9,.2,1);
+      --highlight-gradient: linear-gradient(135deg,#4f46e5,#9333ea,#ec4899);
+      --max-width: 1200px;
+    }
+
+    * { box-sizing: border-box; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+    html,body{ height:100%; margin:0; padding:0; font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+    a{ color:inherit; text-decoration:none; }
+    img{ max-width:100%; display:block; }
+    button{ font-family:inherit; font-size:inherit; cursor:pointer; }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root { --transition: 0ms; }
+      * { scroll-behavior: auto !important; }
+    }
+
+    /* Layout */
+    .hamburguesa{
+      display:none; position:fixed; left:14px; top:14px; z-index:1400;
+      width:44px;height:44px;border-radius:10px;border:0;background:var(--surface);box-shadow:0 6px 18px rgba(2,6,23,0.06); cursor:pointer;
+      display:flex;align-items:center;justify-content:center;font-size:18px;
+    }
+    @media (max-width:900px){ .hamburguesa{ display:inline-block; } }
+
+    aside.sidebar{
+      width:260px;
+      background: linear-gradient(180deg,var(--primary), var(--primary-600));
+      color:#fff;
+      height:100vh;
+      padding:20px;
+      position:fixed; left:0; top:0;
+      overflow-y:auto;
+      box-shadow: 8px 0 24px rgba(2,6,23,0.08);
+      transition:transform .25s ease;
+      z-index:1200;
+    }
+    aside.sidebar .logo{font-weight:700;font-size:18px;margin-bottom:14px}
+    aside.sidebar .logo span{font-weight:400; opacity:0.95; margin-left:8px;}
+
+    .nav{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+    .nav a{display:block;padding:10px 12px;border-radius:8px;color:#dbeafc}
+    .nav a:hover, .nav a.active{background:rgba(255,255,255,0.06);color:#fff}
+
+    .link-button{background:none;border:0;color:inherit;padding:8px;border-radius:8px;cursor:pointer;text-align:left;width:100%}
+
+    .main-content{margin-left:280px;padding:20px;min-height:100vh;transition:margin .25s ease;max-width:calc(100% - 280px)}
+    @media (max-width:900px){ .main-content{ margin-left:0; } }
+
+    .profile-chip{display:flex;gap:12px;align-items:center}
+    .profile-chip img{width:44px;height:44px;border-radius:50%;object-fit:cover;box-shadow:0 4px 12px rgba(2,6,23,0.08);}
+
+    header.header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+    .header-right{display:flex;align-items:center; gap:8px}
+    input[type="search"]{padding:8px 12px;border-radius:10px;border:1px solid rgba(11,18,32,0.06);min-width:220px}
+    .icon-btn{background:var(--surface);border-radius:8px;padding:8px;border:0;cursor:pointer;box-shadow:0 6px 18px rgba(2,6,23,0.04)}
+
+    main{ padding:18px; max-width:var(--max-width); margin:0 auto; width:100%; }
+    main section > h2{ display:flex;align-items:center;gap:12px;font-size:1.15rem;color:var(--primary);margin:0 0 12px 0;padding-bottom:8px;border-bottom:3px solid rgba(14,59,110,0.06) }
+
+    .tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+    .card{background:linear-gradient(180deg,var(--surface),var(--surface-2));padding:14px;border-radius:var(--radius);box-shadow:var(--card-elevation);transition:transform var(--transition);display:flex;flex-direction:column;gap:10px;border:1px solid rgba(3,27,85,0.03)}
+    .card:hover{transform:translateY(-6px)}
+    .card.grande{grid-column:span 2}
+    .card h3{margin:0 0 8px 0}
+    .card-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+
+    .btn{background:var(--primary);color:#fff;padding:8px 12px;border-radius:10px;border:0;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,#003366,#002244);color:#fff;padding:8px 12px;border-radius:10px;border:0}
+    .btn-ghost{background:transparent;border:1px dashed rgba(3,52,96,0.08);padding:8px 12px;border-radius:10px}
+    .btn-small{padding:6px 8px;border-radius:8px;background:#fff;border:1px solid rgba(11,18,32,0.04);cursor:pointer}
+
+    .course-list{display:flex;flex-direction:column;gap:8px}
+    .course-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:#fff;box-shadow:0 4px 12px rgba(2,6,23,0.04)}
+    .course-item button{border-radius:8px;padding:6px 8px;background:linear-gradient(90deg,#003366,#002244);color:#fff;border:none;cursor:pointer;}
+
+    .attendance-list{max-height:360px;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:8px}
+    .attendance-row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px;border-radius:8px;background:#f8fbff}
+    .small-muted{font-size:0.9rem;color:var(--muted)}
+
+    .modal{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(3,10,18,0.35);z-index:2000;padding:20px}
+    .modal-contenido{width:100%;max-width:820px;background:var(--surface);padding:18px;border-radius:12px;box-shadow:0 20px 60px rgba(2,6,23,0.12);position:relative}
+    .modal .cerrar{position:absolute;right:12px;top:12px;border:0;background:transparent;font-size:22px;cursor:pointer}
+    .btn-opcion{display:inline-block;padding:12px 14px;margin:6px 6px 0 0;border-radius:10px;background:linear-gradient(90deg,#f1f9ff,#eef6ff);border:1px solid rgba(3,52,96,0.04);box-shadow:0 6px 18px rgba(3,52,96,0.04);color:var(--primary);font-weight:700}
+
+    /* small helpers */
+    .kv{display:flex;gap:8px;align-items:center}
+    .small{font-size:.88rem;color:var(--muted)}
+    #role-label{display:inline-block;padding:6px 10px;border-radius:999px;background:linear-gradient(90deg,#eef5ff,#fff);color:var(--primary);font-weight:700;border:1px solid rgba(3,27,85,0.04);}
+
+    :focus{outline:none;box-shadow:0 6px 18px rgba(3,27,85,0.08);border-radius:8px}
+    a:focus, button:focus, input:focus, select:focus, textarea:focus{box-shadow:0 0 0 4px var(--focus-ring)}
+
+    @media (max-width:900px){
+      .card.grande{grid-column:span 1}
+      .builder-container{grid-template-columns:1fr}
+      .hamburguesa{display:inline-block}
+      aside.sidebar{transform:translateX(-110%)}
+      aside.sidebar.active{transform:translateX(0)}
+    }
+
+    /* additional polish for modal option lists */
+    .opciones-modal{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    .opciones-modal .btn{display:block;width:100%;text-align:left;padding:12px}
+    .opciones-modal .btn:hover{opacity:.98;transform:translateY(-2px)}
+
+    /* End of CSS */
+  </style>
+</head>
+<script>
+// Función para abrir el modal
+function abrirModal(id) {
+  document.getElementById(id).style.display = "flex";
+}
+
+// Función para cerrar el modal
+function cerrarModal(id) {
+  document.getElementById(id).style.display = "none";
+}
+
+// Cerrar el modal si se hace clic fuera del contenido
+window.onclick = function(event) {
+  const modals = document.getElementsByClassName("modal");
+  for (let i = 0; i < modals.length; i++) {
+    if (event.target === modals[i]) {
+      modals[i].style.display = "none";
+    }
+  }
+}
+</script>
+<body>
+  <!-- HAMBURGUESA -->
+  <button id="btn-hamburger" class="hamburguesa" aria-label="Abrir menú lateral">☰</button>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
+    <div class="logo">Simón<span>Portal</span></div>
+    <nav class="nav" aria-label="Menú principal">
+      <ul>
+        <li><a href="#" class="nav-link" data-target="dashboard">🏠 Inicio</a></li>
+        <li><a href="#" class="nav-link" data-target="planificacion">📚 Planificación</a></li>
+        <li><a href="#" class="nav-link" data-target="evaluaciones">📝 Evaluaciones</a></li>
+        <li><a href="#" class="nav-link" data-target="portafolio">📂 Portafolio</a></li>
+        <li><a href="#" class="nav-link" data-target="reportes">📊 Reportes</a></li>
+        <li><a href="#" class="nav-link" data-target="tutoria">👨‍👩‍👦 Tutoría</a></li>
+        <li><a href="#" class="nav-link" data-target="recursos">📎 Recursos</a></li>
+        <li><a href="#" class="nav-link" data-target="calendario">📅 Calendario</a></li>
+        <li><a href="#" class="nav-link" data-target="cursos">📚 Cursos</a></li>
+        <li><button id="cerrar-sesion" class="link-button" type="button">🚪 Cerrar sesión</button></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <header class="header">
+      <div class="header-left">
+        <div class="profile-chip">
+          <img id="prof-avatar" src="https://via.placeholder.com/44x44.png?text=👨‍🏫" alt="avatar docente">
+          <div>
+            <div id="bienvenida-text" class="bienvenida">👨‍🏫 Bienvenido, Profesor</div>
+            <div id="seccion-info" class="subtitulo">Sección: — | Año lectivo: —</div>
+          </div>
+          <div style="margin-left:8px"><span class="small-muted">Rol:</span> <span id="role-label">Docente</span></div>
+        </div>
+      </div>
+      <div class="header-right">
+        <select id="course-select" aria-label="Seleccionar curso" style="margin-right:8px; padding:8px; border-radius:8px; border:1px solid #e6eefb;">
+          <option value="">— Seleccionar curso —</option>
+        </select>
+        <input id="search" type="search" placeholder="Buscar estudiante, unidad, tarea..." aria-label="Buscar contenido en el portal">
+        <button id="btn-notifications" class="icon-btn" aria-label="Notificaciones">🔔</button>
+        <button id="btn-help" class="icon-btn" aria-label="Ayuda">❓</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ========== DASHBOARD ========== -->
+      <section id="dashboard">
+        <h2>📌 Panel Principal</h2>
+
+        <div class="tarjetas">
+          <!-- Profile + quick info -->
+          <article class="card">
+            <h3>👨‍🏫 Perfil docente</h3>
+            <div style="display:flex; gap:12px; align-items:center;">
+              <img id="dash-avatar" src="https://via.placeholder.com/64" alt="avatar" style="width:64px;height:64px;border-radius:12px;object-fit:cover;">
+              <div>
+                <div id="dash-nombre" style="font-weight:700">Prof. —</div>
+                <div id="dash-especialidad" class="small-muted">Especialidad: —</div>
+                <div id="dash-aula" class="small-muted">Aula: —</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Próxima clase -->
+          <article class="card grande">
+            <h3>📆 Próxima clase</h3>
+            <div id="next-class">
+              <p>No hay clases programadas para hoy.</p>
+            </div>
+            <div class="card-footer">
+              <button class="btn" id="btn-crear-sesion" type="button">+ Nueva sesión</button>
+              <button class="btn-primary" id="btn-ia-sesion" type="button">✨ Sugerir con IA</button>
+            </div>
+          </article>
+
+          <!-- Registro de asistencia - ahora abre modal con opciones -->
+          <article class="card assistance">
+            <h3>📝 Registro de asistencia</h3>
+            <p>Registra la entrada/salida o la asistencia en aula.</p>
+            <div class="card-footer">
+              <button class="btn" id="btn-asistencia" type="button" aria-haspopup="dialog">Ingresar</button>
+            </div>
+          </article>
+
+          <!-- Reporte de asistencias - ahora abre modal con opciones -->
+          <article class="card">
+            <h3>📊 Reporte de asistencias</h3>
+            <p>Revisa el histórico de asistencias.</p>
+            <div class="card-footer">
+              <button class="btn" id="btn-reporte-asistencia" type="button" aria-haspopup="dialog">Ver reportes</button>
+            </div>
+          </article>
+
+          <!-- Evaluaciones pendientes -->
+          <article class="card">
+            <h3>📝 Evaluaciones pendientes</h3>
+            <p id="pending-evals">Tienes 0 tareas por corregir</p>
+            <div class="card-footer">
+              <button class="btn" id="btn-ir-evaluaciones" type="button">Ir a Evaluaciones</button>
+            </div>
+          </article>
+
+          <!-- Alertas de rendimiento -->
+          <article class="card">
+            <h3>🚨 Alertas de rendimiento</h3>
+            <p id="alerts">0 estudiantes con bajo rendimiento</p>
+            <div class="card-footer">
+              <button class="btn" id="btn-alerts" type="button">Ver detalles</button>
+            </div>
+          </article>
+
+          <!-- Métricas -->
+          <article class="card">
+            <h3>📊 Métricas de desempeño</h3>
+            <div id="metrics-compact" style="display:flex;gap:12px;flex-wrap:wrap">
+              <div id="metric-risk">0 estudiantes en riesgo</div>
+              <div id="metric-avg">0%</div>
+              <div id="metric-incomplete">0 sesiones incompletas</div>
+            </div>
+          </article>
+
+          <!-- Atajos rápidos -->
+          <article class="card">
+            <h3>📂 Atajos rápidos</h3>
+            <div class="shortcuts">
+              <button class="btn-small" id="btn-atajo-portafolio" type="button">Portafolio</button>
+              <button class="btn-small" id="btn-atajo-reportes" type="button">Reportes</button>
+              <button class="btn-small" id="btn-atajo-planificacion" type="button">Planificación</button>
+            </div>
+          </article>
+
+          <!-- Materiales -->
+          <article class="card">
+            <h3>📂 Materiales</h3>
+            <p>Guías y recursos del curso.</p>
+            <div class="card-footer">
+              <a class="btn" href="#" target="_blank" rel="noopener noreferrer">Ver materiales</a>
+            </div>
+          </article>
+
+          <!-- Más tarjetas -->
+          <article class="card"><h3>🧮 Subir calificaciones</h3><p>Accede al formulario para subir notas.</p><div class="card-footer"><a class="btn" href="#" target="_blank" rel="noopener noreferrer">Ingresar</a></div></article>
+          <article class="card"><h3>🧾 Registro de evaluación - SIAGIE</h3><p>Acceso rápido a SIAGIE.</p><div class="card-footer"><a class="btn" href="#" target="_blank" rel="noopener noreferrer">Acceder</a></div></article>
+          <article class="card"><h3>📘 Planificación Curricular Anual</h3><p>Consulta la planificación institucional.</p><div class="card-footer"><a class="btn" href="#" target="_blank" rel="noopener noreferrer">Ver planificación</a></div></article>
+          <article class="card"><h3>📚 Unidades didácticas</h3><p>Organiza unidades por periodo.</p><div class="card-footer"><a class="btn" href="#" target="_blank" rel="noopener noreferrer">Ver unidades</a></div></article>
+          <article class="card"><h3>📝 Sesiones de aprendizaje</h3><p>Lista de sesiones creadas.</p><div class="card-footer"><a class="btn" href="#" target="_blank" rel="noopener noreferrer">Ver sesiones</a></div></article>
+          <article class="card"><h3>🏫 Comité de aula</h3><p>Herramientas de gestión del comité.</p><div class="card-footer"><a class="btn" href="#" target="_blank" rel="noopener noreferrer">Ingresar</a></div></article>
+          <article class="card"><h3>🚨 Brigadas escolares</h3><p>Organiza brigadas y asignaciones.</p><div class="card-footer"><a class="btn" href="#" target="_blank" rel="noopener noreferrer">Ver brigadas</a></div></article>
+          <article class="card"><h3>🎥 Simón Class</h3><p>Acceso a la plataforma de clases en línea.</p><div class="card-footer"><a class="btn" href="#" target="_blank" rel="noopener noreferrer">Entrar</a></div></article>
+        </div>
+      </section>
+
+      <!-- PLANIFICACIÓN -->
+      <section id="planificacion" style="display:none">
+        <h2>📅 Planificación / Constructor de sesión</h2>
+        <div class="builder-container" style="display:grid;grid-template-columns:1fr 340px;gap:12px">
+          <div class="session-form card">
+            <label for="comp-select">Competencia</label>
+            <select id="comp-select">
+              <option value="">Seleccione competencia</option>
+              <option value="comp1">Competencia 1</option>
+              <option value="comp2">Competencia 2</option>
+            </select>
+
+            <label for="estandar-select">Estándar</label>
+            <select id="estandar-select">
+              <option value="">Seleccione estándar</option>
+              <option value="est1">Estándar 1</option>
+              <option value="est2">Estándar 2</option>
+            </select>
+
+            <label for="desempeno-select">Desempeño</label>
+            <select id="desempeno-select">
+              <option value="">Seleccione desempeño</option>
+              <option value="des1">Desempeño 1</option>
+              <option value="des2">Desempeño 2</option>
+            </select>
+
+            <label for="sesion-titulo">Título de la sesión</label>
+            <input id="sesion-titulo" type="text" placeholder="Ej: Comprensión oral — Unidad 1">
+
+            <label for="sesion-proposito">Propósito de la sesión</label>
+            <textarea id="sesion-proposito" placeholder="Describe el propósito..." rows="3"></textarea>
+
+            <label for="sesion-criterios">Criterios de evaluación</label>
+            <textarea id="sesion-criterios" placeholder="Lista los criterios, separados por coma..." rows="2"></textarea>
+
+            <label for="sesion-evidencias">Evidencias esperadas</label>
+            <textarea id="sesion-evidencias" placeholder="Fotos, videos, archivos..." rows="2"></textarea>
+
+            <label for="sesion-actividades">Actividades planificadas</label>
+            <textarea id="sesion-actividades" placeholder="Describe las actividades..." rows="3"></textarea>
+
+            <label>Enfoques transversales</label>
+            <div class="transversales">
+              <label><input type="checkbox" value="inclusion"> Inclusión</label>
+              <label><input type="checkbox" value="genero"> Igualdad de género</label>
+              <label><input type="checkbox" value="ambiental"> Ambiental</label>
+              <label><input type="checkbox" value="derechos"> Derechos</label>
+              <label><input type="checkbox" value="biencomun"> Bien común</label>
+              <label><input type="checkbox" value="excelencia"> Excelencia</label>
+            </div>
+
+            <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+              <button id="btn-ia-sugerir-sesion" class="btn-ghost" type="button">✨ Sugerir con IA</button>
+              <button id="btn-guardar-sesion" class="btn" type="button">Guardar sesión</button>
+              <button id="btn-publicar-class" class="btn-primary" type="button">📤 Publicar en Simón Class</button>
+            </div>
+          </div>
+
+          <div class="session-metrics card">
+            <h3>Métricas y alertas</h3>
+            <ul>
+              <li id="preview-risk">Estudiantes en riesgo: 0</li>
+              <li id="preview-avg">% de logro promedio por competencia: 0%</li>
+              <li id="preview-incomplete">Sesiones incompletas: 0</li>
+            </ul>
+            <div style="margin-top:12px;">
+              <button id="btn-analizar-sesion" class="btn-ghost" type="button">🔍 Analizar sesión (IA demo)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EVALUACIONES -->
+      <section id="evaluaciones" style="display:none">
+        <h2>📝 Evaluaciones</h2>
+        <div class="card-grid">
+          <div class="card" id="btn-rubricas">
+            <h3>📊 Crear Rúbricas</h3>
+            <p>Define criterios de evaluación.</p>
+          </div>
+          <div class="card highlight" id="btn-rubricas-ia">
+            <h3>✨ IA Rúbricas</h3>
+            <p>IA sugiere criterios automáticamente.</p>
+          </div>
+          <div class="card" id="btn-registrar-evaluaciones">
+            <h3>✏️ Registrar Evaluaciones</h3>
+            <p>Registra notas de tus estudiantes.</p>
+          </div>
+          <div class="card highlight" id="btn-estadisticas-ia">
+            <h3>📈 Estadísticas</h3>
+            <p>IA genera retroalimentación automática.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PORTAFOLIO -->
+      <section id="portafolio" style="display:none">
+        <h2>📂 Portafolio</h2>
+        <div class="card-grid">
+          <div class="card" id="btn-evidencias-curso">
+            <h3>📘 Evidencias por Curso</h3>
+            <p>Sube y gestiona evidencias por asignatura.</p>
+          </div>
+          <div class="card" id="btn-evidencias-estudiante">
+            <h3>👩‍🎓 Evidencias por Estudiante</h3>
+            <p>Consulta evidencias individuales.</p>
+          </div>
+          <div class="card highlight" id="btn-filtro-ia">
+            <h3>✨ IA Clasificación</h3>
+            <p>Filtra por unidad, competencia o IA sugiere clasificación.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTES -->
+      <section id="reportes" style="display:none">
+        <h2>📑 Reportes</h2>
+        <div class="card-grid">
+          <div class="card" id="btn-reporte-diario"><h3>📅 Diario</h3><p>Reporte diario de asistencia y avances.</p></div>
+          <div class="card" id="btn-reporte-mensual"><h3>📆 Mensual</h3><p>Informe mensual consolidado.</p></div>
+          <div class="card" id="btn-reporte-estudiante"><h3>👩‍🎓 Por Estudiante</h3><p>Reporte académico individual.</p></div>
+          <div class="card" id="btn-reporte-exportar"><h3>📤 Exportar PDF/Excel</h3><p>Genera reportes listos para imprimir.</p></div>
+          <div class="card highlight" id="btn-reporte-ia"><h3>✨ IA Informe</h3><p>IA genera un informe descriptivo automático.</p></div>
+        </div>
+      </section>
+
+      <!-- TUTORÍA -->
+      <section id="tutoria" style="display:none">
+        <h2>🧑‍🤝‍🧑 Tutoría</h2>
+        <div class="card-grid">
+          <div class="card" id="btn-plan-anual-tutoria"><h3>📘 Plan Anual</h3><p>Diseña la planificación anual de tutoría.</p></div>
+          <div class="card" id="btn-sesiones-grupales"><h3>👥 Sesiones Grupales</h3><p>Planifica sesiones colectivas de tutoría.</p></div>
+          <div class="card" id="btn-sesiones-individuales"><h3>👤 Sesiones Individuales</h3><p>Registro de acompañamiento individual.</p></div>
+          <div class="card" id="btn-familias"><h3>🏡 Registro con Familias</h3><p>Seguimiento y comunicación con padres.</p></div>
+          <div class="card" id="btn-comunicados"><h3>📢 Comunicados</h3><p>Envía y organiza comunicados escolares.</p></div>
+          <div class="card highlight" id="btn-ia-tutoria"><h3>✨ IA Tutoría</h3><p>IA sugiere planes de acción personalizados.</p></div>
+        </div>
+      </section>
+
+      <!-- RECURSOS -->
+      <section id="recursos" style="display:none">
+        <h2>📎 Recursos Docentes</h2>
+        <div class="recursos-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px">
+          <a class="recurso" href="manual_docente.pdf" target="_blank" rel="noopener">📌 Manual de usuario docente</a>
+          <a class="recurso" href="horarios_academicos.pdf" target="_blank" rel="noopener">🗓️ Horarios académicos</a>
+          <a class="recurso" href="formatos_utiles.zip" target="_blank" rel="noopener">📥 Descargar formatos</a>
+        </div>
+      </section>
+
+      <!-- CALENDARIO -->
+      <section id="calendario" style="display:none">
+        <h2>📅 Calendario</h2>
+        <p class="small-muted">Vista preliminar del calendario (integración con Simón Class / Google Calendar en siguientes entregables).</p>
+        <div class="card"><p>Calendario - próximamente integración completa.</p></div>
+      </section>
+
+      <!-- CURSOS -->
+      <section id="cursos" style="display:none">
+        <h2>📚 Cursos asignados</h2>
+        <div id="courses-container" class="course-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer" style="padding:12px 20px;text-align:center;color:var(--muted);font-size:.9rem;">
+    <small>&copy; 2025 I.E. 31508 Simón Bolívar — Simón Portal</small>
+  </footer>
+
+  <!-- ============ MODALES ============ -->
+  <!-- Modal: opciones registro (se abre al pulsar 'Ingresar') -->
+  <div id="modal-registro" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-registro-titulo">
+    <div class="modal-contenido">
+      <button class="cerrar modal-close" data-modal="modal-registro" aria-label="Cerrar">&times;</button>
+      <h2 id="modal-registro-titulo">Elige el tipo de registro</h2>
+      <div class="opciones-modal">
+        <a class="btn" href="simonportal_docen_regis_estud.html" rel="noopener noreferrer" target="_blank">📌 Registro de ingreso y salida</a>
+        <a class="btn" href="simonportal_docen_asist_aula.html" rel="noopener noreferrer" target="_blank">📋 Registro en Aula</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: opciones reporte (se abre al pulsar 'Ver reportes') -->
+  <div id="modal-reporte" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-reporte-titulo">
+    <div class="modal-contenido">
+      <button class="cerrar modal-close" data-modal="modal-reporte" aria-label="Cerrar">&times;</button>
+      <h2 id="modal-reporte-titulo">Opciones de reporte</h2>
+      <div class="opciones-modal">
+        <a class="btn" href="simonportal_docen_reporte_dia.html" rel="noopener noreferrer" target="_blank">📆 Reporte del Día</a>
+        <a class="btn" href="simonportal_docen_reporte_mes.html" rel="noopener noreferrer" target="_blank">📅 Reporte Mensual</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Asistencia (interno, para registrar en página si se desea usar) -->
+  <div id="modalAsistencia" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-asistencia-titulo">
+    <div class="modal-contenido" role="document">
+      <button class="cerrar modal-close" data-modal="modalAsistencia" aria-label="Cerrar">&times;</button>
+      <h2 id="modal-asistencia-titulo">Registro de Asistencia (en aula)</h2>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;">
+        <div>
+          <strong id="att-course-name">Curso: —</strong>
+          <div class="small-muted" id="att-date">Fecha: —</div>
+        </div>
+        <div class="small-muted">Tipo: Registro en Aula</div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div id="attendance-list" class="attendance-list" aria-live="polite">
+          <!-- filas renderizadas por JS -->
+        </div>
+      </div>
+
+      <div class="card-footer" style="margin-top:12px;">
+        <button class="btn" id="btn-save-attendance" type="button">Guardar asistencia</button>
+        <button class="btn-ghost modal-close" data-modal="modalAsistencia" type="button">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Sesión -->
+  <div id="modalSesion" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-sesion-titulo">
+    <div class="modal-contenido">
+      <button class="cerrar modal-close" data-modal="modalSesion" aria-label="Cerrar">&times;</button>
+      <h2 id="modal-sesion-titulo">Crear Sesión de Aprendizaje</h2>
+
+      <label for="sesion-curso">Curso
+        <select id="sesion-curso">
+          <option value="comunicacion">Comunicación</option>
+          <option value="matematica">Matemática</option>
+          <option value="ciencia_tecnologia">Ciencia y Tecnología</option>
+          <option value="personal_social">Personal Social</option>
+          <option value="educacion_fisica">Educación Física</option>
+          <option value="arte_cultura">Arte y Cultura</option>
+          <option value="ingles">Inglés</option>
+          <option value="religion">Religión</option>
+          <option value="computacion">Computación</option>
+        </select>
+      </label>
+
+      <label for="sesion-titulo-modal">Título
+        <input type="text" id="sesion-titulo-modal" placeholder="Ej: Comprensión oral — Unidad 1">
+      </label>
+
+      <label for="sesion-estandares">Estándares (IDs separados por coma)
+        <input type="text" id="sesion-estandares" placeholder="C11_E2, C11_E3">
+      </label>
+
+      <label for="sesion-proposito-modal">Propósito
+        <textarea id="sesion-proposito-modal" rows="3"></textarea>
+      </label>
+
+      <label for="sesion-actividades-modal">Actividades
+        <textarea id="sesion-actividades-modal" rows="3"></textarea>
+      </label>
+
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+        <button id="btn-ia-sugerir-sesion-modal" class="btn-ghost" type="button">✨ Sugerir con IA</button>
+        <button id="btn-guardar-sesion-modal" class="btn" type="button">Guardar sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Rúbrica -->
+  <div id="modalRubrica" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-rubrica-titulo">
+    <div class="modal-contenido">
+      <button class="cerrar modal-close" data-modal="modalRubrica" aria-label="Cerrar">&times;</button>
+      <h2 id="modal-rubrica-titulo">Crear Rúbrica</h2>
+      <label for="rubrica-titulo">Título
+        <input id="rubrica-titulo" type="text">
+      </label>
+      <label for="rubrica-crit-1">Criterio 1
+        <input id="rubrica-crit-1" type="text" placeholder="Ej: Identifica idea principal">
+      </label>
+      <div class="acciones" style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+        <button id="btn-guardar-rubrica" class="btn" type="button">Guardar rúbrica</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== FIREBASE + LÓGICA UI ========== -->
+  <script type="module" defer>
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+    import { getDatabase, ref, get, push, set } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+
+    // ---------- Firebase config ----------
+    const firebaseConfig = {
+      apiKey: "AIzaSyDIs08ZtL7LrXE_3C9Dvi6JB1iKZiWmBtc",
+      authDomain: "simonlogin-adc88.firebaseapp.com",
+      projectId: "simonlogin-adc88",
+      storageBucket: "simonlogin-adc88.appspot.com",
+      messagingSenderId: "710267399203",
+      appId: "1:710267399203:web:aeb21b42c8828ec1219596",
+      databaseURL: "https://simonlogin-adc88-default-rtdb.firebaseio.com"
+    };
+
+    let app, db;
+    try {
+      app = initializeApp(firebaseConfig);
+      db = getDatabase(app);
+    } catch (err) {
+      console.warn("Firebase initialization failed (es posible que no haya conexión).", err);
+    }
+
+    // ---------- Utilidades ----------
+    const el = id => document.getElementById(id);
+    const q = (sel, root = document) => root.querySelector(sel);
+    function showModal(id){ const m = el(id); if(!m) return; m.style.display='flex'; m.setAttribute('aria-hidden','false'); }
+    function closeModal(id){ const m = el(id); if(!m) return; m.style.display='none'; m.setAttribute('aria-hidden','true'); }
+    function closeAllModals(){ document.querySelectorAll('.modal').forEach(m => closeModal(m.id)); }
+    function safeAddEvent(elm, ev, fn){ if(!elm) return; elm.addEventListener(ev, fn); }
+
+    // For compatibility with earlier requests (abrirModal/cerrarModal)
+    window.abrirModal = showModal;
+    window.cerrarModal = closeModal;
+
+    // Close modals on Esc and clicking backdrop
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllModals(); });
+    window.addEventListener('click', (e) => {
+      document.querySelectorAll('.modal').forEach(m => { if (e.target === m) closeModal(m.id); });
+    });
+
+    // ---------- Demo data ----------
+    const demoCourses = [
+      { id: 'mat1A', title: 'Matemática 1°A', grade: '1°A' },
+      { id: 'com2B', title: 'Comunicación 2°B', grade: '2°B' }
+    ];
+    const demoStudents = {
+      'mat1A': [
+        { id: 's1', name: 'Ana Torres' },
+        { id: 's2', name: 'Luis Pérez' },
+        { id: 's3', name: 'María Díaz' }
+      ],
+      'com2B': [
+        { id: 's4', name: 'Pedro Gómez' },
+        { id: 's5', name: 'Lucía Ruiz' }
+      ]
+    };
+
+    // estado local
+    let currentCourseId = null;
+    let currentCourseObj = null;
+    let currentUser = { nombre: '—', seccion: '—', aula: '—', avatar: '' };
+
+    // ---------- CARGAR DATOS PROFESOR Y CURSOS ----------
+    async function cargarDatosProfesor(){
+      const dni = localStorage.getItem('usuarioDocente') || '00000000';
+      try {
+        if (db) {
+          const snap = await get(ref(db, `usuarios/docente/${dni}`));
+          if (snap.exists()){
+            const data = snap.val();
+            currentUser = {
+              nombre: data.nombre || 'Profesor',
+              seccion: data.seccion || '—',
+              aula: data.aula || '—',
+              avatar: data.avatar || ''
+            };
+          } else {
+            currentUser = { nombre: 'Juan Pérez', seccion: '1°A', aula: '1°A', avatar: '' };
+          }
+        } else {
+          currentUser = { nombre: 'Juan Pérez', seccion: '1°A', aula: '1°A', avatar: '' };
+        }
+      } catch (err) {
+        console.warn('No se pudo leer perfil de Firebase, usando demo.', err);
+        currentUser = { nombre: 'Juan Pérez', seccion: '1°A', aula: '1°A', avatar: '' };
+      }
+
+      if (el('bienvenida-text')) el('bienvenida-text').textContent = `👨‍🏫 Bienvenido, Prof. ${currentUser.nombre}`;
+      if (el('seccion-info')) el('seccion-info').textContent = `Sección: ${currentUser.seccion} | Año lectivo: ${new Date().getFullYear()}`;
+      if (el('dash-nombre')) el('dash-nombre').textContent = `Prof. ${currentUser.nombre}`;
+      if (el('dash-aula')) el('dash-aula').textContent = `Aula: ${currentUser.aula}`;
+      if (currentUser.avatar) { el('prof-avatar').src = currentUser.avatar; el('dash-avatar').src = currentUser.avatar; }
+
+      await loadCoursesForTeacher(dni);
+    }
+
+    async function loadCoursesForTeacher(dni){
+      let courses = demoCourses;
+      try {
+        if (db) {
+          const snap = await get(ref(db, `usuarios/docente/${dni}/cursos`));
+          if (snap.exists()){
+            const val = snap.val();
+            courses = Object.keys(val).map(k => ({ id:k, ...val[k] }));
+          }
+        }
+      } catch (err) {
+        console.warn("No fue posible leer cursos de Firebase. Usando demo.", err);
+      }
+      populateCourses(courses);
+    }
+
+    function populateCourses(courses){
+      const container = el('courses-container');
+      if(!container) return;
+      container.innerHTML = '';
+      const select = el('course-select');
+      if(select) select.innerHTML = '<option value="">— Seleccionar curso —</option>';
+      courses.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'course-item';
+        div.innerHTML = `<div><strong>${escapeHtml(c.title)}</strong><div class="small-muted">${escapeHtml(c.grade||'')}</div></div>
+                         <div><button class="btn" data-course="${escapeHtml(c.id)}">Abrir</button></div>`;
+        container.appendChild(div);
+        if (select) {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = c.title;
+          select.appendChild(opt);
+        }
+      });
+      container.querySelectorAll('[data-course]').forEach(btn=>{
+        btn.addEventListener('click', ()=> openCourse(btn.dataset.course));
+      });
+      if (select){
+        select.removeEventListener('change', headerSelectHandler);
+        select.addEventListener('change', headerSelectHandler);
+      }
+    }
+
+    function headerSelectHandler(e){ const id = e.target.value; if (id) openCourse(id); }
+
+    function openCourse(courseId){
+      currentCourseId = courseId;
+      const sel = el('course-select');
+      const opt = sel ? sel.querySelector(`option[value="${courseId}"]`) : null;
+      currentCourseObj = { id: courseId, title: opt ? opt.textContent : courseId };
+      if (el('att-course-name')) el('att-course-name').textContent = `Curso: ${currentCourseObj.title}`;
+      openSection('planificacion');
+      loadStudentsForCourse(courseId);
+    }
+
+    async function loadStudentsForCourse(courseId){
+      let students = demoStudents[courseId] || [];
+      try {
+        if (db) {
+          const snap = await get(ref(db, `instituciones/IE_31508/cursos/${courseId}/estudiantes`));
+          if (snap.exists()){
+            const val = snap.val();
+            students = Object.keys(val).map(k=>({ id:k, ...val[k] }));
+          }
+        }
+      } catch (err){
+        console.warn("No se pudo leer estudiantes de Firebase; usando demo si existe.", err);
+      }
+      window.__CURRENT_STUDENTS = students;
+      renderAttendanceList(students);
+    }
+
+    // ---------- ASISTENCIA ----------
+    function renderAttendanceList(students){
+      const container = el('attendance-list');
+      if(!container) return;
+      container.innerHTML = '';
+      const today = new Date().toLocaleDateString();
+      if (el('att-date')) el('att-date').textContent = `Fecha: ${today}`;
+      students.forEach(s => {
+        const row = document.createElement('div');
+        row.className = 'attendance-row';
+        row.innerHTML = `<div><strong>${escapeHtml(s.name)}</strong><div class="small-muted">ID: ${escapeHtml(s.id)}</div></div>
+                         <div style="display:flex; gap:6px; align-items:center;">
+                           <label><input type="radio" name="att-${escapeHtml(s.id)}" value="present" checked> Presente</label>
+                           <label><input type="radio" name="att-${escapeHtml(s.id)}" value="absent"> Ausente</label>
+                           <label><input type="radio" name="att-${escapeHtml(s.id)}" value="late"> Tarde</label>
+                         </div>`;
+        container.appendChild(row);
+      });
+    }
+
+    async function saveAttendance(){
+      const students = window.__CURRENT_STUDENTS || [];
+      if (!currentCourseId){ alert('No hay curso seleccionado. Selecciona un curso antes de guardar asistencia.'); return; }
+      const dateKey = new Date().toISOString().slice(0,10);
+      const payload = { date: dateKey, course: currentCourseId, items: [] };
+      students.forEach(s => {
+        const radios = document.getElementsByName(`att-${s.id}`);
+        let v = 'present';
+        for (const r of radios){ if (r.checked) { v=r.value; break; } }
+        payload.items.push({ studentId: s.id, name: s.name, status: v });
+      });
+      try {
+        if (!db) throw new Error("No DB");
+        const pRef = ref(db, `instituciones/IE_31508/asistencia/${currentCourseId}/${dateKey}`);
+        await set(pRef, payload);
+        alert('Asistencia guardada en Firebase.');
+      } catch (err) {
+        console.warn('No se pudo guardar en Firebase, guardando en localStorage demo.', err);
+        const key = `asistencia_${currentCourseId}_${dateKey}`;
+        localStorage.setItem(key, JSON.stringify(payload));
+        alert('Asistencia guardada (local demo).');
+      }
+      updateLocalMetricsAfterSave();
+      closeModal('modalAsistencia');
+    }
+
+    function updateLocalMetricsAfterSave(){
+      if (el('preview-avg')) el('preview-avg').textContent = el('metric-avg') ? el('metric-avg').textContent : '72%';
+      if (el('preview-risk')) el('preview-risk').textContent = el('metric-risk') ? el('metric-risk').textContent : '3 estudiantes en riesgo';
+      if (el('metric-incomplete')) el('metric-incomplete').textContent = '2 sesiones incompletas';
+      if (el('metric-risk')) el('metric-risk').textContent = '3 estudiantes en riesgo';
+      if (el('metric-avg')) el('metric-avg').textContent = '72%';
+      if (el('preview-incomplete')) el('preview-incomplete').textContent = el('metric-incomplete') ? el('metric-incomplete').textContent : '2 sesiones incompletas';
+    }
+
+    // ---------- SESSION BUILDER ----------
+    function suggestSessionWithAI(){
+      if (el('sesion-titulo')) el('sesion-titulo').value = 'Comprensión oral — Identificar idea principal';
+      if (el('sesion-proposito')) el('sesion-proposito').value = 'Que el estudiante identifique la idea principal de un texto corto.';
+      if (el('sesion-actividades')) el('sesion-actividades').value = '1) Lectura guiada; 2) Preguntas en pares; 3) Resumen escrito.';
+      if (el('sesion-criterios')) el('sesion-criterios').value = 'C11_E2';
+      if (el('sesion-evidencias')) el('sesion-evidencias').value = 'Resumen escrito, respuesta oral grabada';
+    }
+
+    async function guardarSesionDemo(){
+      const payload = {
+        curso: currentCourseId || (el('sesion-curso') ? el('sesion-curso').value : 'curso-sin-asignar'),
+        titulo: (el('sesion-titulo') && el('sesion-titulo').value) || (el('sesion-titulo-modal') ? el('sesion-titulo-modal').value : 'Sin título'),
+        competencia: el('comp-select') ? el('comp-select').value : '',
+        estandar: el('estandar-select') ? el('estandar-select').value : '',
+        desempeno: el('desempeno-select') ? el('desempeno-select').value : '',
+        estandares: (el('sesion-criterios') ? el('sesion-criterios').value : (el('sesion-estandares') ? el('sesion-estandares').value : '')).split(',').map(s=>s.trim()).filter(Boolean),
+        proposito: el('sesion-proposito') ? el('sesion-proposito').value : (el('sesion-proposito-modal') ? el('sesion-proposito-modal').value : ''),
+        actividades: el('sesion-actividades') ? el('sesion-actividades').value : (el('sesion-actividades-modal') ? el('sesion-actividades-modal').value : ''),
+        evidencias: el('sesion-evidencias') ? el('sesion-evidencias').value : '',
+        transversales: Array.from(document.querySelectorAll('.transversales input:checked')).map(i=>i.value),
+        creadoEn: new Date().toISOString(),
+        publicado: false
+      };
+      try {
+        if (!db) throw new Error("No DB");
+        const p = push(ref(db, `instituciones/IE_31508/plan_anual/2025/sesiones`));
+        await set(p, payload);
+        alert('Sesión guardada (Firebase).');
+      } catch (err) {
+        console.warn('Fallo guardar sesión en Firebase — guardando en localStorage demo.', err);
+        const key = `sesion_demo_${Date.now()}`;
+        localStorage.setItem(key, JSON.stringify(payload));
+        alert('Sesión guardada (local demo).');
+      }
+      updateLocalMetricsAfterSave();
+    }
+
+    // ---------- RÚBRICA ----------
+    async function guardarRubricaDemo(){
+      const titulo = el('rubrica-titulo') ? el('rubrica-titulo').value || 'Sin título' : 'Sin título';
+      const crit1 = el('rubrica-crit-1') ? el('rubrica-crit-1').value || '' : '';
+      try {
+        if (!db) throw new Error("No DB");
+        const p = push(ref(db, 'instituciones/IE_31508/rubricas'));
+        await set(p, { titulo, criterios: [crit1], creadoEn: new Date().toISOString() });
+        alert('Rúbrica guardada (Firebase).');
+      } catch (err) {
+        console.warn('No se pudo guardar rúbrica en Firebase, guardando local demo.', err);
+        const key = `rubrica_${Date.now()}`;
+        localStorage.setItem(key, JSON.stringify({ titulo, criterios:[crit1], creadoEn:new Date().toISOString() }));
+        alert('Rúbrica guardada (local demo).');
+      }
+      closeModal('modalRubrica');
+    }
+
+    // ---------- ROLES / VISIBILIDAD ----------
+    function applyRoleView(role) {
+      if (el('role-label')) el('role-label').textContent = role;
+      const docenteOnly = document.querySelectorAll(".docente-only");
+      const directorOnly = document.querySelectorAll(".director-only");
+      const estudianteOnly = document.querySelectorAll(".estudiante-only");
+      const familiaOnly = document.querySelectorAll(".familia-only");
+      [docenteOnly, directorOnly, estudianteOnly, familiaOnly].forEach(list => list.forEach(elm => elm.style.display = 'none'));
+      if (role === "Docente") docenteOnly.forEach(elm => elm.style.display='block');
+      if (role === "Director") directorOnly.forEach(elm => elm.style.display='block');
+      if (role === "Estudiante") estudianteOnly.forEach(elm => elm.style.display='block');
+      if (role === "Familia") familiaOnly.forEach(elm => elm.style.display='block');
+    }
+
+    // ---------- PUBLICAR en Simón Class (demo) ----------
+    function publicarEnClass(){
+      const title = (el('sesion-titulo') && el('sesion-titulo').value) || (el('sesion-titulo-modal') && el('sesion-titulo-modal').value) || 'Sesión sin título';
+      alert(`📤 "${title}" publicada en Simón Class (demo).`);
+    }
+
+    // actualizar métricas demo
+    function actualizarMetricasDemo(){
+      if (el('metric-risk')) el('metric-risk').textContent = '3 estudiantes en riesgo';
+      if (el('metric-avg')) el('metric-avg').textContent = '72%';
+      if (el('metric-incomplete')) el('metric-incomplete').textContent = '2 sesiones incompletas';
+      if (el('preview-risk')) el('preview-risk').textContent = el('metric-risk') ? el('metric-risk').textContent : '3 estudiantes en riesgo';
+      if (el('preview-avg')) el('preview-avg').textContent = el('metric-avg') ? el('metric-avg').textContent : '72%';
+      if (el('preview-incomplete')) el('preview-incomplete').textContent = el('metric-incomplete') ? el('metric-incomplete').textContent : '2 sesiones incompletas';
+    }
+
+    // ---------- NAV / SECTIONS ----------
+    function openSection(sectionId){
+      document.querySelectorAll('main > section').forEach(s => {
+        if (s.id === sectionId) s.style.display = '';
+        else s.style.display = 'none';
+      });
+      document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.target === sectionId));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------- ESCUCHAS E INICIALIZACIÓN ----------
+    window.addEventListener('DOMContentLoaded', ()=>{
+      cargarDatosProfesor();
+      actualizarMetricasDemo();
+      applyRoleView('Docente');
+      openSection('dashboard');
+
+      safeAddEvent(el('btn-hamburger'), 'click', ()=> el('sidebar').classList.toggle('active'));
+
+      document.querySelectorAll('.nav-link').forEach(a=>{
+        a.addEventListener('click', (e)=>{ e.preventDefault(); openSection(a.dataset.target); if(window.innerWidth<=900) el('sidebar').classList.remove('active'); });
+      });
+
+      // Cuando se presiona "Ingresar" abrimos el modal de opciones (modal-registro)
+      safeAddEvent(el('btn-asistencia'), 'click', ()=>{
+        showModal('modal-registro');
+      });
+
+      // Cuando se presiona "Ver reportes" abrimos modal de opciones (modal-reporte)
+      safeAddEvent(el('btn-reporte-asistencia'), 'click', ()=>{
+        showModal('modal-reporte');
+      });
+
+      // session modal
+      safeAddEvent(el('btn-crear-sesion'), 'click', ()=> showModal('modalSesion'));
+      safeAddEvent(el('btn-ia-sesion'), 'click', ()=> { showModal('modalSesion'); suggestSessionWithAI(); });
+
+      // cerrar modales con botones
+      document.querySelectorAll('.modal-close').forEach(btn => { btn.addEventListener('click', ()=> closeModal(btn.dataset.modal)); });
+
+      // attendance save
+      safeAddEvent(el('btn-save-attendance'), 'click', saveAttendance);
+
+      // guardar sesion desde constructor general
+      safeAddEvent(el('btn-guardar-sesion'), 'click', guardarSesionDemo);
+      safeAddEvent(el('btn-guardar-sesion-modal'), 'click', guardarSesionDemo);
+
+      // guardar rubrica
+      safeAddEvent(el('btn-guardar-rubrica'), 'click', guardarRubricaDemo);
+
+      // IA buttons
+      safeAddEvent(el('btn-ia-sugerir-sesion'), 'click', suggestSessionWithAI);
+      safeAddEvent(el('btn-ia-sugerir-sesion-modal'), 'click', ()=> {
+        if (el('sesion-titulo-modal')) el('sesion-titulo-modal').value = 'Comprensión oral — Identificar idea principal';
+        if (el('sesion-proposito-modal')) el('sesion-proposito-modal').value = 'Que el estudiante identifique la idea principal de un texto corto.';
+        if (el('sesion-actividades-modal')) el('sesion-actividades-modal').value = '1) Lectura guiada; 2) Preguntas en pares; 3) Resumen escrito.';
+      });
+
+      safeAddEvent(el('btn-publicar-class'), 'click', publicarEnClass);
+
+      safeAddEvent(el('btn-atajo-planificacion'), 'click', ()=> openSection('planificacion'));
+      safeAddEvent(el('btn-atajo-reportes'), 'click', ()=> openSection('reportes'));
+      safeAddEvent(el('btn-atajo-portafolio'), 'click', ()=> openSection('portafolio'));
+
+      safeAddEvent(el('cerrar-sesion'), 'click', ()=> { if (confirm('¿Cerrar sesión?')) { localStorage.removeItem('usuarioDocente'); location.reload(); } });
+
+      // Ensure modal close via dynamic close buttons inside new modals
+      document.querySelectorAll('.modal .cerrar').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const parent = btn.closest('.modal');
+          if (parent) closeModal(parent.id);
+        });
+      });
+
+      // Bind close for generic modal-close (elements with data-modal attr)
+      document.querySelectorAll('[data-modal]').forEach(elm=>{
+        safeAddEvent(elm, 'click', ()=> {
+          const id = elm.dataset.modal;
+          if (id) closeModal(id);
+        });
+      });
+    });
+
+    // ---------- Utilities ----------
+    function escapeHtml(str){ if (typeof str !== 'string') return str; return str.replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]); }); }
+
+    // Expose for debugging
+    window.__saveAttendance = saveAttendance;
+    window.__guardarSesionDemo = guardarSesionDemo;
+    window.__applyRoleView = applyRoleView;
+    window.__openSection = openSection;
+  </script>
+</body>
+</html>

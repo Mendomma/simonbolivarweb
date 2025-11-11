@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Actividades Extracurriculares - I.E. Simón Bolívar</title>
+
+  <!-- Fuentes y estilos -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/index.css" />
+  <link rel="stylesheet" href="../css/actividades.css" />
+
+  <!-- Configuración Firebase y módulos base -->
+  <script type="module" src="../js/core/firebase-config.js"></script>
+  <script type="module" src="../js/core/utils.js"></script>
+  <script type="module" src="../js/services/firestore-service.js"></script>
+</head>
+
+<body>
+  <div class="portal-container">
+
+    <!-- ====== SIDEBAR ====== -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/logo.png" alt="Logo I.E. Simón Bolívar" loading="lazy" />
+      </div>
+
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="../index.html">🏠 Inicio</a></li>
+          <li><a href="colegio.html">🏫 El Colegio</a></li>
+          <li><a href="noticias.html">📰 Noticias</a></li>
+          <li><a href="aula.html">📘 Aula Virtual</a></li>
+          <li><a href="juegos.html">🎮 Juegos</a></li>
+          <li><a href="servicios.html">🧩 Servicios</a></li>
+          <li><a href="contacto.html">📞 Contacto</a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        &copy; 2025 I.E. 31508 Simón Bolívar
+      </div>
+    </aside>
+
+    <!-- ====== CONTENIDO PRINCIPAL ====== -->
+    <div class="portal-content">
+      <header class="portal-header">
+        <h1>Actividades Extracurriculares</h1>
+        <p>Descubre las actividades que fortalecen el aprendizaje integral y la convivencia escolar.</p>
+      </header>
+
+      <main class="main-content">
+        <section class="content-box">
+          <h2>🎓 Participa en nuestras actividades</h2>
+          <p class="intro">
+            En la Institución Educativa Simón Bolívar fomentamos espacios de desarrollo integral donde
+            los estudiantes fortalecen sus habilidades deportivas, artísticas y sociales.
+          </p>
+
+          <!-- Contenedor dinámico -->
+          <ul id="lista-actividades" class="actividad-lista">
+            <li>⏳ Cargando actividades...</li>
+          </ul>
+
+          <p class="link-pdf">
+            <a href="../assets/docs/actividades_extracurriculares.pdf" target="_blank" rel="noopener">
+              📄 Ver todas las actividades en PDF
+            </a>
+          </p>
+        </section>
+      </main>
+
+      <footer class="portal-footer">
+        © 2025 Colegio Simón Bolívar — Todos los derechos reservados.
+      </footer>
+    </div>
+  </div>
+
+  <!-- ====== SCRIPT DE CARGA DINÁMICA ====== -->
+  <script type="module">
+    import { obtenerColeccion } from "../js/services/firestore-service.js";
+    import { mostrarLoader, ocultarLoader, mostrarToast } from "../js/core/utils.js";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const listaEl = document.getElementById("lista-actividades");
+      mostrarLoader("Cargando actividades...");
+
+      try {
+        // 🔹 Carga desde Firestore
+        const actividades = await obtenerColeccion("institucion/actividades_extracurriculares");
+
+        listaEl.innerHTML = "";
+
+        if (actividades.length > 0) {
+          actividades.forEach(act => {
+            const li = document.createElement("li");
+            li.innerHTML = `
+              ${act.icono || "⭐"} 
+              <span>${act.nombre || "Actividad sin título"}</span> — 
+              ${act.descripcion || "Sin descripción"}
+            `;
+            listaEl.appendChild(li);
+          });
+        } else {
+          listaEl.innerHTML = `<li>📭 No hay actividades registradas actualmente.</li>`;
+        }
+
+      } catch (err) {
+        console.error("❌ Error al cargar actividades:", err);
+        mostrarToast("Error al cargar actividades", "error");
+        listaEl.innerHTML = `<li>❌ No se pudieron cargar las actividades.</li>`;
+      } finally {
+        ocultarLoader();
+      }
+    });
+  </script>
+</body>
+</html>

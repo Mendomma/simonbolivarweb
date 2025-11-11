@@ -1,0 +1,252 @@
+/* Fuente */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+/* General */
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: #f1f8ff;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+}
+
+/* Enlace con estilo de botón */
+a.btn, .btn {
+  display: inline-block;
+  padding: 10px 14px;
+  background-color: #005599;
+  color: white;
+  font-size: 0.95rem;
+  text-decoration: none;
+  text-align: center;
+  border-radius: 8px;
+  transition: background-color 0.3s, transform 0.2s;
+}
+
+a.btn:hover, .btn:hover {
+  background-color: #003366;
+  transform: scale(1.03);
+}
+
+/* Sidebar */
+.sidebar {
+  width: 240px;
+  background: linear-gradient(180deg, #003366, #002244);
+  color: white;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 999;
+}
+
+.sidebar .logo {
+  font-size: 1.6rem;
+  font-weight: bold;
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.sidebar .logo span {
+  color: #ff5050;
+}
+
+.sidebar .nav {
+  list-style: none;
+  padding: 0;
+  width: 100%;
+}
+
+.sidebar .nav li {
+  width: 100%;
+  margin: 6px 0;
+}
+
+.sidebar .nav a {
+  color: white;
+  text-decoration: none;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+  transition: background 0.3s, padding-left 0.3s;
+}
+
+.sidebar .nav a:hover,
+.sidebar .nav a.active {
+  background-color: #005599;
+  border-left: 4px solid #ff5050;
+  padding-left: 24px;
+}
+
+/* Contenedor principal */
+.main-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Header */
+.header {
+  background-color: white;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ddd;
+}
+
+.bienvenida {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #003366;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.perfil button {
+  font-size: 1.1rem;
+  background: none;
+  color: #003366;
+  transition: color 0.3s;
+}
+
+.perfil button:hover {
+  color: #ff5050;
+}
+
+/* Dashboard */
+.dashboard {
+  padding: 25px 30px;
+  overflow-y: auto;
+  display: grid;
+  gap: 25px;
+}
+
+.tarjeta {
+  background: white;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  animation: fadeIn 0.4s ease;
+}
+
+.tarjeta:hover {
+  transform: scale(1.01);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+}
+
+.tarjeta h3 {
+  margin: 0;
+  color: #003366;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Tabla de asistencias */
+#tablaAsistenciasMes {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin-top: 10px;
+  overflow-x: auto;
+}
+
+#tablaAsistenciasMes th, 
+#tablaAsistenciasMes td {
+  border: 1px solid #ddd;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+#tablaAsistenciasMes th {
+  background-color: #005599;
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  font-size: 0.85rem;
+}
+
+#tablaAsistenciasMes tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+#tablaAsistenciasMes tr:hover {
+  background-color: #eef6ff;
+  cursor: pointer;
+}
+
+/* Fines de semana */
+#tablaAsistenciasMes th.fin-de-semana {
+  background-color: #ffa94d !important;
+  color: #000 !important;
+}
+
+#tablaAsistenciasMes td.fin-de-semana {
+  background-color: #ffe0b2 !important;
+}
+
+/* Estados visuales */
+#tablaAsistenciasMes td.asistio {
+  color: green;
+  font-weight: bold;
+}
+
+#tablaAsistenciasMes td.falto {
+  color: red;
+  font-weight: bold;
+}
+
+/* Gráficos */
+canvas {
+  max-height: 400px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 200px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    display: none;
+  }
+
+  .dashboard {
+    padding: 20px;
+  }
+
+  #tablaAsistenciasMes {
+    font-size: 0.75rem;
+  }
+}

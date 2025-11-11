@@ -1,0 +1,106 @@
+/* ==========================================================
+📘 ESTILOS - SECCIÓN "SOBRE EL COLEGIO"
+Optimizado para el nuevo diseño modular
+========================================================== */
+
+.header-colegio {
+  background-color: #1976d2;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  position: fixed;
+  top: 0;
+  left: 300px;
+  width: calc(100% - 340px);
+  z-index: 1000;
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+}
+
+.logo-izquierda,
+.insignia-derecha {
+  position: absolute;
+  top: 10px;
+  width: 60px;
+  height: auto;
+}
+
+.logo-izquierda { left: 20px; }
+.insignia-derecha { right: 20px; }
+
+main {
+  margin-top: 130px;
+  padding: 2rem;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+  font-family: "Inter", sans-serif;
+}
+
+.contenido article {
+  background-color: #e3f2fd;
+  padding: 1.8rem;
+  border-radius: 14px;
+  margin-bottom: 2rem;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.contenido article:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.contenido h2 {
+  color: #0d47a1;
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.contenido p {
+  color: #333;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  text-align: justify;
+}
+
+.valores-lista {
+  padding-left: 1.8rem;
+  list-style-type: disc;
+  color: #333;
+}
+
+.valores-lista li {
+  margin-bottom: 0.4rem;
+  font-weight: 500;
+}
+
+/* ---------- FOOTER ---------- */
+.footer-global {
+  text-align: center;
+  background: #0d47a1;
+  color: white;
+  padding: 1rem 0;
+  border-radius: 12px 12px 0 0;
+  margin-top: 3rem;
+  font-size: 0.95rem;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 768px) {
+  .header-colegio {
+    left: 0;
+    width: 100%;
+    border-radius: 0;
+  }
+
+  main {
+    margin-top: 160px;
+    padding: 1.2rem;
+  }
+
+  .contenido article {
+    padding: 1.2rem;
+  }
+}

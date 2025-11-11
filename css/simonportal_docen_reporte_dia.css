@@ -1,0 +1,343 @@
+/* Fuente */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+/* General */
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: #f1f8ff;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  color: #333;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+}
+
+/* Botones */
+a.btn, .btn {
+  display: inline-block;
+  padding: 10px 14px;
+  background-color: #005599;
+  color: white;
+  font-size: 0.95rem;
+  text-decoration: none;
+  text-align: center;
+  border-radius: 8px;
+  transition: background-color 0.3s, transform 0.2s;
+}
+
+a.btn:hover, .btn:hover {
+  background-color: #003366;
+  transform: scale(1.03);
+}
+
+.btn-secondary {
+  background-color: #ff5050;
+}
+
+.btn-secondary:hover {
+  background-color: #cc0000;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 220px;
+  background-color: #003366;
+  color: white;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 999;
+}
+
+.sidebar .logo {
+  font-size: 1.6rem;
+  font-weight: bold;
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.sidebar .logo span {
+  color: #ff5050;
+}
+
+.sidebar .nav {
+  list-style: none;
+  padding: 0;
+  width: 100%;
+}
+
+.sidebar .nav li {
+  width: 100%;
+  margin: 10px 0;
+}
+
+.sidebar .nav a {
+  color: white;
+  text-decoration: none;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+  transition: background-color 0.3s, border-left 0.3s;
+}
+
+.sidebar .nav a:hover {
+  background-color: #005599;
+  border-left: 4px solid #ff5050;
+}
+
+/* Contenedor principal */
+.main-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* Header */
+.header {
+  background-color: white;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ddd;
+}
+
+.bienvenida {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #003366;
+}
+
+.perfil button {
+  font-size: 1.1rem;
+  background: none;
+}
+
+/* Dashboard */
+.dashboard {
+  padding: 30px;
+  overflow-y: auto;
+}
+
+/* Tarjetas */
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.tarjeta {
+  background: white;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  animation: fadeIn 0.4s ease;
+}
+
+.tarjeta:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+}
+
+.tarjeta h3 {
+  margin: 0;
+  color: #003366;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Panel de métricas */
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.metric-box {
+  background: #fff;
+  padding: 15px 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+  min-width: 160px;
+  flex: 1;
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.metric-box:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 14px rgba(0,0,0,0.08);
+}
+
+.metric-box h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #555;
+}
+
+.metric-box span {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #003366;
+}
+
+.metric-box.alerta span {
+  color: #cc0000;
+}
+
+/* Notas de sesión */
+.notas-sesion {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 40px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+.notas-sesion h3 {
+  margin-top: 0;
+  font-size: 1.2rem;
+  color: #003366;
+  margin-bottom: 15px;
+}
+
+.notas-sesion textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+}
+
+/* Tabla de asistencias */
+#tablaAsistencias {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin-top: 10px;
+  overflow-x: auto;
+}
+
+#tablaAsistencias th,
+#tablaAsistencias td {
+  border: 1px solid #ddd;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+#tablaAsistencias th {
+  background-color: #005599;
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  font-size: 0.85rem;
+}
+
+#tablaAsistencias tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+#tablaAsistencias tr:hover {
+  background-color: #eef6ff;
+}
+
+/* Estados de asistencia */
+#tablaAsistencias td.asistio {
+  color: green;
+  font-weight: bold;
+}
+
+#tablaAsistencias td.falto {
+  color: red;
+  font-weight: bold;
+}
+
+/* Gráfico */
+canvas {
+  max-height: 400px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+/* Modal */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 10000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: rgba(0,0,0,0.5);
+  animation: fadeIn 0.3s ease;
+}
+
+.modal-contenido {
+  background-color: #fff;
+  margin: 10% auto;
+  padding: 25px;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  text-align: center;
+  animation: slideDown 0.4s ease;
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .metrics {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard {
+    padding: 20px;
+  }
+
+  #tablaAsistencias {
+    font-size: 0.75rem;
+  }
+
+  .sidebar {
+    width: 180px;
+  }
+}

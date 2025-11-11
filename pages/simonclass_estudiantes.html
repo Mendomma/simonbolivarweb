@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simón Class - Mis Cursos</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../css/simonclass_estudiantes.css" />
+
+  <!-- Fuente -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="site-header" role="banner">
+    <!-- Botón hamburguesa (muestra/oculta sidebar) -->
+    <button class="hamburger" id="toggle-sidebar" aria-label="Abrir menú" aria-expanded="false">☰</button>
+
+    <!-- Brand: clic vuelve a la pantalla de login (como si comenzáramos de nuevo) -->
+    <!-- Nota: el script busca #brand-home o #brand-link por compatibilidad -->
+    <button class="brand" id="brand-link" aria-label="Ir al inicio">
+      🎓 <span>Simón</span> Class
+    </button>
+
+    <div class="header-right">
+      <div class="banner-small" aria-hidden="true">Portal Estudiantes - I.E. 31508</div>
+
+      <button class="icon-btn" aria-label="Notificaciones">
+        🔔<span class="notif-badge" aria-hidden="true">3</span>
+      </button>
+
+      <div class="user" title="Cuenta">
+        <span class="user-name">Hola, <strong id="nombre-estudiante">Estudiante</strong></span>
+        <img class="avatar" src="../assets/images/avatar_kid.png" alt="Avatar del estudiante">
+      </div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR (izquierda) -->
+  <aside class="sidebar open" id="sidebar" aria-label="Navegación principal">
+    <nav>
+      <ul>
+        <!-- Secciones Académicas -->
+        <li><button class="nav-item" data-section="cursos">📘 <span class="nav-label">Cursos</span></button></li>
+        <li><button class="nav-item" data-section="calendario">🗓️ <span class="nav-label">Calendario</span></button></li>
+        <li><button class="nav-item" data-section="silabo">📄 <span class="nav-label">Sílabos</span></button></li>
+        <li><button class="nav-item" data-section="tareas">📝 <span class="nav-label">Tareas</span></button></li>
+        <li><button class="nav-item" data-section="evaluaciones">📊 <span class="nav-label">Evaluaciones</span></button></li>
+        <li><button class="nav-item" data-section="notas">🏅 <span class="nav-label">Notas</span></button></li>
+        <li><button class="nav-item" data-section="asistencia">✅ <span class="nav-label">Asistencia</span></button></li>
+        <li><button class="nav-item" data-section="horario">⏰ <span class="nav-label">Horario</span></button></li>
+
+        <!-- Recursos y Apoyo -->
+        <li><button class="nav-item" data-section="recursos">📂 <span class="nav-label">Recursos Digitales</span></button></li>
+        <li><button class="nav-item" data-section="biblioteca">📚 <span class="nav-label">Biblioteca</span></button></li>
+        <li><button class="nav-item" data-section="laboratorios">🔬 <span class="nav-label">Laboratorios Virtuales</span></button></li>
+
+        <!-- Comunicación -->
+        <li><button class="nav-item" data-section="mensajes">💬 <span class="nav-label">Mensajes</span></button></li>
+        <li><button class="nav-item" data-section="anuncios">📢 <span class="nav-label">Anuncios</span></button></li>
+        <li><button class="nav-item" data-section="foro">👥 <span class="nav-label">Foro</span></button></li>
+
+        <!-- Información del Estudiante -->
+        <li><button class="nav-item" data-section="perfil">🙍 <span class="nav-label">Perfil</span></button></li>
+        <li><button class="nav-item" data-section="documentos">📑 <span class="nav-label">Documentos</span></button></li>
+        <li><button class="nav-item" data-section="reportes">📈 <span class="nav-label">Reportes</span></button></li>
+
+        <!-- Administración -->
+        <li><button class="nav-item" data-section="configuracion">⚙️ <span class="nav-label">Configuración</span></button></li>
+        <li><button class="nav-item" data-section="soporte">🛠️ <span class="nav-label">Soporte Técnico</span></button></li>
+
+        <!-- Cerrar sesión: este botón tiene id 'btn-logout' para que el módulo JS lo detecte -->
+        <li>
+          <button id="btn-logout" class="nav-item" data-section="logout" aria-label="Cerrar sesión">
+            🚪 <span class="nav-label">Cerrar Sesión</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Contenedor principal -->
+  <div class="page-wrapper">
+    <!-- Contenido principal -->
+    <main class="main" role="main">
+      <!-- Banner grande (simula carrusel) -->
+      <section class="hero" aria-label="Banner informativo">
+        <div class="hero-content">
+          <h1>Bienvenido al portal escolar</h1>
+          <p>Revisa tus cursos, tareas y actividades mensuales/semanales.</p>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <img src="../assets/images/banner_school.png" alt="" />
+        </div>
+      </section>
+
+      <!-- Herramientas: filtro y resumen -->
+      <section class="controls">
+        <div class="periodo">
+          <label for="filter-period">Filtrar por</label>
+          <select id="filter-period" aria-label="Filtrar cursos">
+            <option value="actual">Periodo actual</option>
+            <option value="todos">Todos los periodos</option>
+          </select>
+        </div>
+
+        <div class="summary">
+          <p class="small">Mis cursos</p>
+          <h2 class="section-title">2025 - 2do grado</h2>
+        </div>
+      </section>
+
+      <!-- Grid de cursos -->
+      <section class="cursos" aria-label="Lista de cursos">
+        <div id="cursos-grid" class="cursos-grid" role="list">
+          <!-- Las tarjetas se renderizan desde JS -->
+        </div>
+      </section>
+
+      <!-- Vista detalle reutilizable (se usará para cursos y otras secciones del sidebar) -->
+      <section id="course-detail" class="course-detail hidden" aria-hidden="true">
+        <div class="course-header">
+          <button id="back-to-courses" class="back-btn" aria-label="Volver a cursos">← Volver</button>
+          <div class="course-title-area">
+            <h2 id="course-title">Detalle</h2>
+            <p id="course-subtitle" class="muted">Sección · Modalidad</p>
+          </div>
+        </div>
+
+        <!-- Nav tabs dinámicos (se rellenan desde JS) -->
+        <nav class="tabs" role="tablist" aria-label="Pestañas dinámicas del detalle"></nav>
+
+        <div class="tab-panels"></div>
+      </section>
+    </main>
+
+    <!-- Barra lateral derecha (Actividades semanales) -->
+    <aside class="right-aside" aria-label="Actividades semanales">
+      <div class="widget card">
+        <h3>Actividades semanales</h3>
+        <ul id="actividades-list" class="activities-list">
+          <!-- Items generados por JS -->
+        </ul>
+        <div class="widget-footer">
+          <button class="link-btn" id="ver-mas-actividades">Ver más</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer" role="contentinfo">
+    &copy; 2025 I.E. 31508 Simón Bolívar - Plataforma Educativa
+  </footer>
+
+  <!-- Script: render dinámico y comportamiento (Optimizado y encapsulado) -->
+  <script>
+  (function () {
+    'use strict';
+
+    // -------------------------
+    // UTILIDADES y CACHE SELECTORES
+    // -------------------------
+    const $ = (s, ctx = document) => ctx.querySelector(s);
+    const $$ = (s, ctx = document) => Array.from((ctx || document).querySelectorAll(s));
+
+    // Elementos esenciales cacheados
+    const grid = $('#cursos-grid');
+    const actList = $('#actividades-list');
+    const sidebar = $('#sidebar');
+    const sidebarNav = $('#sidebar nav');
+    const sidebarToggle = $('#toggle-sidebar');
+    const courseDetail = $('#course-detail');
+    const courseTitle = $('#course-title');
+    const courseSubtitle = $('#course-subtitle');
+    const backBtn = $('#back-to-courses');
+    const filterPeriod = $('#filter-period');
+    const logoutBtn = $('#btn-logout');
+    const brandEl = $('#brand-home') || $('#brand-link');
+
+    // -------------------------
+    // Datos de ejemplo (reemplazar por API)
+    // -------------------------
+    const cursosData = [
+      { id: "COM01", title: "Comunicación", img: "../assets/images/curso_comunicacion.png", grade: "2do grado", aula: "Aula 1", teacher: "Sra. Valdez", progress: 29, modality: "Presencial" },
+      { id: "MAT02", title: "Matemáticas", img: "../assets/images/curso_matematica.png", grade: "2do grado", aula: "Aula 2", teacher: "Sr. Ramírez", progress: 43, modality: "Virtual" },
+      { id: "CYA03", title: "Ciencia y Ambiente", img: "../assets/images/curso_ciencias.png", grade: "2do grado", aula: "Aula 3", teacher: "Sra. Torres", progress: 23, modality: "Presencial" },
+      { id: "PS04", title: "Personal Social", img: "../assets/images/curso_social.png", grade: "2do grado", aula: "Aula 4", teacher: "Sra. Huamán", progress: 51, modality: "Presencial" },
+      { id: "EF05", title: "Educación Física", img: "../assets/images/curso_fisica.png", grade: "2do grado", aula: "Patio", teacher: "Prof. García", progress: 18, modality: "Presencial" },
+      { id: "EA06", title: "Educación Artística", img: "../assets/images/curso_artistica.png", grade: "2do grado", aula: "Sala de Arte", teacher: "Sra. López", progress: 37, modality: "Presencial" },
+      { id: "ING07", title: "Inglés", img: "../assets/images/curso_ingles.png", grade: "2do grado", aula: "Aula 7", teacher: "Mtra. Smith", progress: 12, modality: "Virtual (opcional)" },
+      { id: "COMPU08", title: "Computación", img: "../assets/images/curso_computacion.png", grade: "2do grado", aula: "Laboratorio", teacher: "Sr. Pérez", progress: 64, modality: "Laboratorio" }
+    ];
+
+    const actividadesData = [
+      { title: "Tarea lectura: 'Cuento corto'", course: "Comunicación", due: "05/10/2025 11:59 PM", state: "Por entregar" },
+      { title: "Ficha matemática - Sumas", course: "Matemáticas", due: "06/10/2025 11:59 PM", state: "Por entregar" },
+      { title: "Experimento en clase", course: "Ciencia y Ambiente", due: "08/10/2025 9:00 AM", state: "En revisión" },
+      { title: "Dibujo libre", course: "Educación Artística", due: "10/10/2025 11:59 PM", state: "Por entregar" }
+    ];
+
+    // -------------------------
+    // Plantillas HTML reusables
+    // -------------------------
+    const MONTHS_ACCORDION_TEMPLATE = `
+      <h3>Total de meses (Mar - Dic)</h3>
+      <div class="accordion" id="months-accordion" aria-live="polite">
+        <!-- Estructura simplificada para mantener claridad; puedes expandirla según ejemplo original -->
+        ${['Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'].map(m => `
+          <div class="month">
+            <button class="month-toggle" aria-expanded="false">${m} <span class="meta">${m.substring(0,3)} - 4 semanas</span></button>
+            <div class="month-body hidden">
+              <div class="week">
+                <button class="week-toggle" aria-expanded="false">Semana 1</button>
+                <div class="week-body hidden"><ul class="week-list"><li>Clase</li><li>Tarea</li></ul></div>
+              </div>
+              <div class="week">
+                <button class="week-toggle" aria-expanded="false">Semana 2</button>
+                <div class="week-body hidden"><ul class="week-list"><li>Práctica</li></ul></div>
+              </div>
+              <div class="week">
+                <button class="week-toggle" aria-expanded="false">Semana 3</button>
+                <div class="week-body hidden"><ul class="week-list"><li>Evaluación</li></ul></div>
+              </div>
+              <div class="week">
+                <button class="week-toggle" aria-expanded="false">Semana 4</button>
+                <div class="week-body hidden"><ul class="week-list"><li>Cierre</li></ul></div>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    // -------------------------
+    // RENDER: Cursos y Actividades (uso DocumentFragment para menor reflow)
+    // -------------------------
+    function createCourseCard(c) {
+      const article = document.createElement('article');
+      article.className = 'curso-card';
+      article.setAttribute('role', 'listitem');
+      article.tabIndex = 0;
+      // Estructura segura: los valores de texto se asignan por textContent cuando procede
+      article.dataset.courseId = c.id;
+      article.dataset.courseTitle = c.title;
+
+      article.innerHTML = `
+        <div class="card-media">
+          <img src="${c.img}" alt="Imagen del curso ${c.title}" loading="lazy">
+        </div>
+        <div class="card-body">
+          <div class="progress-row">
+            <span class="progress-badge" aria-hidden="true">${c.progress}%</span>
+            <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${c.progress}">
+              <div class="progress-fill" style="width: ${c.progress}%;"></div>
+            </div>
+          </div>
+          <h4 class="curso-title">${c.title}</h4>
+          <p class="curso-meta">${c.id} · ${c.modality}</p>
+          <div class="curso-footer">
+            <div class="teacher">
+              <img src="../assets/images/teacher_placeholder.png" alt="" class="avatar-sm" loading="lazy">
+              <div class="teacher-info">
+                <div class="teacher-name">${c.teacher}</div>
+                <div class="teacher-sub">${c.grade} · ${c.aula}</div>
+              </div>
+            </div>
+            <button class="btn-entrar" data-course-id="${c.id}" aria-label="Entrar al curso ${c.title}">Entrar</button>
+          </div>
+        </div>
+      `;
+      return article;
+    }
+
+    function renderCourses(list) {
+      grid.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      list.forEach(c => frag.appendChild(createCourseCard(c)));
+      grid.appendChild(frag);
+    }
+
+    function renderActivities(list) {
+      actList.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      list.forEach(a => {
+        const li = document.createElement('li');
+        li.className = 'activity-item';
+        li.innerHTML = `
+          <div class="activity-left"><div class="activity-type">📌</div></div>
+          <div class="activity-main">
+            <div class="activity-title">${a.title}</div>
+            <div class="activity-meta">${a.course} · Vence: ${a.due}</div>
+          </div>
+          <div class="activity-state"><span class="badge small">${a.state}</span></div>
+        `;
+        frag.appendChild(li);
+      });
+      actList.appendChild(frag);
+    }
+
+    // -------------------------
+    // MAPA de tabs por sección (ejemplos)
+    // -------------------------
+    const sectionTabsMap = {
+      // Para un curso usamos la función que inyecta datos específicos
+      // Para otras secciones un conjunto de tabs con contenido de ejemplo
+      recursos: [
+        { id: 'archivos', label: 'Archivos', content: `<div class="info-card"><h3>Archivos</h3><p>Lista de recursos subidos por profesores.</p></div>` },
+        { id: 'enlaces', label: 'Enlaces', content: `<div class="info-card"><h3>Enlaces</h3><p>Enlaces útiles y recursos externos.</p></div>` },
+        { id: 'subir', label: 'Subir', content: `<div class="info-card"><h3>Subir</h3><p>Formulario para subir materiales.</p></div>` }
+      ],
+      biblioteca: [
+        { id: 'buscar', label: 'Buscar', content: `<div class="info-card"><h3>Buscar</h3><p>Buscador de la biblioteca.</p></div>` },
+        { id: 'prestamos', label: 'Préstamos', content: `<div class="info-card"><h3>Préstamos</h3><p>Historial y estado de préstamos.</p></div>` },
+        { id: 'recomendados', label: 'Recomendados', content: `<div class="info-card"><h3>Recomendados</h3><p>Sugerencias de lectura.</p></div>` }
+      ],
+      mensajes: [
+        { id: 'bandeja', label: 'Bandeja', content: `<div class="info-card"><h3>Bandeja</h3><p>Mensajes recibidos.</p></div>` },
+        { id: 'enviados', label: 'Enviados', content: `<div class="info-card"><h3>Enviados</h3><p>Mensajes enviados</p></div>` },
+        { id: 'nuevo', label: 'Nuevo', content: `<div class="info-card"><h3>Nuevo mensaje</h3><p>Formulario de redacción.</p></div>` }
+      ],
+      foro: [
+        { id: 'temas', label: 'Temas', content: `<div class="info-card"><h3>Temas</h3><p>Listado de temas del foro.</p></div>` },
+        { id: 'mis', label: 'Mis publicaciones', content: `<div class="info-card"><h3>Mis publicaciones</h3><p>Tus intervenciones.</p></div>` },
+        { id: 'crear', label: 'Crear tema', content: `<div class="info-card"><h3>Crear tema</h3><p>Formulario para crear un nuevo tema.</p></div>` }
+      ],
+      perfil: [
+        { id: 'info', label: 'Información', content: `<div class="info-card"><h3>Información personal</h3><p>Datos del estudiante.</p></div>` },
+        { id: 'doc', label: 'Documentos', content: `<div class="info-card"><h3>Documentos</h3><p>Documentos vinculados a tu cuenta.</p></div>` },
+        { id: 'editar', label: 'Editar', content: `<div class="info-card"><h3>Editar perfil</h3><p>Formulario para actualizar tus datos.</p></div>` }
+      ],
+      default: [
+        { id: 'overview', label: 'Resumen', content: `<div class="info-card"><h3>Resumen</h3><p>Información general.</p></div>` },
+        { id: 'ayuda', label: 'Ayuda', content: `<div class="info-card"><h3>Ayuda</h3><p>Guías y FAQ.</p></div>` }
+      ]
+    };
+
+    // -------------------------
+    // Función para crear tabs dinámicamente
+    // -------------------------
+    function renderTabs(tabs = [], activeTabId = null) {
+      const nav = $('.tabs', courseDetail);
+      const panels = $('.tab-panels', courseDetail);
+      if (!nav || !panels) return;
+
+      // Limpiar
+      nav.innerHTML = '';
+      panels.innerHTML = '';
+
+      // Crear tabs y panels
+      const navFrag = document.createDocumentFragment();
+      const panelsFrag = document.createDocumentFragment();
+
+      tabs.forEach((t, idx) => {
+        const tabId = t.id;
+        // botón tab
+        const btn = document.createElement('button');
+        btn.className = 'tab-button';
+        btn.setAttribute('role', 'tab');
+        btn.dataset.tab = tabId;
+        btn.tabIndex = 0;
+        btn.textContent = t.label;
+        btn.setAttribute('aria-selected', 'false');
+        if (idx === 0 && !activeTabId) activeTabId = tabId;
+        navFrag.appendChild(btn);
+
+        // panel
+        const panel = document.createElement('div');
+        panel.className = 'tab-panel hidden';
+        panel.id = tabId;
+        panel.setAttribute('data-tabpanel', '');
+        panel.setAttribute('role', 'tabpanel');
+        // content puede ser nodo o string
+        if (typeof t.content === 'string') panel.innerHTML = t.content;
+        else if (t.content instanceof Node) panel.appendChild(t.content);
+        panelsFrag.appendChild(panel);
+      });
+
+      nav.appendChild(navFrag);
+      panels.appendChild(panelsFrag);
+
+      // Activar tab por defecto
+      selectTab(activeTabId);
+
+      // Delegación de eventos en nav (click + teclado)
+      nav.replaceWith(nav.cloneNode(true)); // eliminar listeners previos
+      const newNav = $('.tabs', courseDetail);
+      newNav.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab-button');
+        if (!btn) return;
+        selectTab(btn.dataset.tab);
+      });
+      newNav.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const btn = e.target.closest('.tab-button');
+          if (!btn) return;
+          e.preventDefault();
+          selectTab(btn.dataset.tab);
+        }
+      });
+
+      // Si existe un acordeón (months-accordion) en el panel recién creado,
+      // no necesitamos re-asignar listeners aquí: hay delegación más abajo.
+    }
+
+    function selectTab(tabName) {
+      const nav = $('.tabs', courseDetail);
+      const panels = $$('.tab-panel', courseDetail);
+      if (!nav) return;
+      const buttons = $$('.tab-button', nav);
+
+      buttons.forEach(b => {
+        const isActive = b.dataset.tab === tabName;
+        b.classList.toggle('tab-active', isActive);
+        b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+
+      panels.forEach(p => p.classList.toggle('hidden', p.id !== tabName));
+    }
+
+    // -------------------------
+    // Abrir detalle por curso (usa renderTabs con contenido propio)
+    // -------------------------
+    function getCourseTabs(curso) {
+      const idEsc = (s) => String(s || '').replace(/"/g, '&quot;');
+      return [
+        { id: 'silabo', label: 'Sílabo', content: `<div class="info-card"><h3>Información del curso</h3><p>Profesor: ${idEsc(curso.teacher)} · ${idEsc(curso.grade)} · Aula: ${idEsc(curso.aula)}</p></div>` },
+        { id: 'contenido', label: 'Contenido', content: MONTHS_ACCORDION_TEMPLATE },
+        { id: 'evaluaciones', label: 'Evaluaciones', content: `<div class="info-card"><h3>Evaluaciones</h3><p>Listado de evaluaciones del curso.</p></div>` },
+        { id: 'tareas', label: 'Tareas', content: `<div class="info-card"><h3>Tareas</h3><p>Tareas abiertas y entregas.</p></div>` },
+        { id: 'foros', label: 'Foros', content: `<div class="info-card"><h3>Foros</h3><p>Foros de discusión del curso.</p></div>` },
+        { id: 'notas', label: 'Notas', content: `<div class="info-card"><h3>Notas</h3><p>Calificaciones y progreso.</p></div>` },
+        { id: 'anuncios', label: 'Anuncios', content: `<div class="info-card"><h3>Anuncios</h3><p>Anuncios y comunicaciones del profesor.</p></div>` },
+        { id: 'zoom', label: 'Zoom', content: `<div class="info-card"><h3>Zoom</h3><p>Enlaces a reuniones en vivo.</p></div>` }
+      ];
+    }
+
+    function openCourseDetailById(id) {
+      const curso = cursosData.find(x => x.id === id) || { id };
+      const title = curso.title || id;
+      courseTitle.textContent = title;
+      courseSubtitle.textContent = `${curso.id || ''} · ${curso.modality || ''} · ${curso.grade || ''}`;
+      // mostrar detalle (ocultar grid)
+      document.querySelector('.cursos').classList.add('hidden');
+      courseDetail.classList.remove('hidden');
+      courseDetail.setAttribute('aria-hidden', 'false');
+
+      // render tabs específicos del curso
+      renderTabs(getCourseTabs(curso), 'silabo');
+
+      // mover foco a la primera tab para accesibilidad
+      const firstTab = $('.tabs .tab-button', courseDetail);
+      if (firstTab) firstTab.focus();
+    }
+
+    // -------------------------
+    // Abrir detalle por sección del sidebar (CiderVar)
+    // -------------------------
+    function openSectionDetail(sectionKey, labelText) {
+      // si sección es 'cursos' devolvemos a la vista principal
+      if (sectionKey === 'cursos') {
+        courseDetail.classList.add('hidden');
+        courseDetail.setAttribute('aria-hidden', 'true');
+        document.querySelector('.cursos').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // elegir tabs según el mapa, si no existe usar default
+      const tabs = sectionTabsMap[sectionKey] || sectionTabsMap.default;
+      courseTitle.textContent = labelText || sectionKey;
+      courseSubtitle.textContent = `Sección: ${sectionKey}`;
+
+      document.querySelector('.cursos').classList.add('hidden'); // ocultar grid para mostrar detalle
+      courseDetail.classList.remove('hidden');
+      courseDetail.setAttribute('aria-hidden', 'false');
+
+      renderTabs(tabs, tabs[0] && tabs[0].id);
+
+      // focus primera tab
+      const firstTab = $('.tabs .tab-button', courseDetail);
+      if (firstTab) firstTab.focus();
+    }
+
+    // -------------------------
+    // Delegación: clicks en grid (tarjeta o botón entrar)
+    // -------------------------
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-entrar');
+      const card = e.target.closest('.curso-card');
+      if (btn) {
+        const id = btn.dataset.courseId;
+        openCourseDetailById(id);
+        return;
+      }
+      if (card) {
+        const id = card.dataset.courseId;
+        openCourseDetailById(id);
+        return;
+      }
+    });
+
+    // Teclado en grid (Enter/Space abre detalle)
+    grid.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.curso-card')) {
+        e.preventDefault();
+        const card = e.target.closest('.curso-card');
+        openCourseDetailById(card.dataset.courseId);
+      }
+    });
+
+    // -------------------------
+    // Sidebar: delegación única para todas las nav-item
+    // -------------------------
+    sidebarNav.addEventListener('click', (e) => {
+      const item = e.target.closest('.nav-item');
+      if (!item) return;
+
+      // logout
+      if (item.id === 'btn-logout') {
+        // limpieza opcional
+        // localStorage.removeItem('estudianteNombre');
+        window.location.href = 'simonclass_login_estudiantes.html';
+        return;
+      }
+
+      // marcar activo (solo un nav-item activo a la vez)
+      $$('.nav-item', sidebar).forEach(n => n.classList.remove('nav-active'));
+      item.classList.add('nav-active');
+
+      const section = item.dataset.section;
+      const labelText = item.innerText || item.textContent || section;
+      // abrir sección detalle (CiderVar behavior)
+      openSectionDetail(section, labelText);
+    });
+
+    // Soporte teclado en sidebar (delegado)
+    sidebarNav.addEventListener('keydown', (e) => {
+      const item = e.target.closest('.nav-item');
+      if (!item) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        item.click();
+      }
+    });
+
+    // -------------------------
+    // Back button: cerrar detalle
+    // -------------------------
+    backBtn.addEventListener('click', () => {
+      courseDetail.classList.add('hidden');
+      courseDetail.setAttribute('aria-hidden', 'true');
+      document.querySelector('.cursos').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // -------------------------
+    // Toggle sidebar
+    // -------------------------
+    sidebarToggle.addEventListener('click', () => {
+      const expanded = sidebarToggle.getAttribute('aria-expanded') === 'true';
+      sidebarToggle.setAttribute('aria-expanded', String(!expanded));
+      sidebar.classList.toggle('open');
+      document.body.classList.toggle('sidebar-open');
+    });
+
+    // -------------------------
+    // Brand click (volver a login)
+    // -------------------------
+    if (brandEl) {
+      brandEl.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.location.href = 'simonclass_login_estudiantes.html';
+      });
+    }
+
+    // -------------------------
+    // Cargar nombre del estudiante desde localStorage si existe
+    // -------------------------
+    (function loadStudentName() {
+      const nombreGuardado = localStorage.getItem("estudianteNombre");
+      if (nombreGuardado) {
+        const el = $('#nombre-estudiante');
+        if (el) el.textContent = nombreGuardado;
+      }
+    })();
+
+    // -------------------------
+    // Filtro demo (puedes personalizar)
+    // -------------------------
+    filterPeriod.addEventListener('change', (e) => {
+      // demo: se queda igual, aquí puedes filtrar por periodo
+      renderCourses(cursosData);
+    });
+
+    // -------------------------
+    // Delegación global para acordeón (months + weeks)
+    // Esto evita tener que re-asignar listeners cada vez que recreamos tabs
+    // -------------------------
+    document.addEventListener('click', (e) => {
+      const monthToggle = e.target.closest('.month-toggle');
+      if (monthToggle) {
+        const month = monthToggle.closest('.month');
+        if (!month) return;
+        const body = month.querySelector('.month-body');
+        const expanded = monthToggle.getAttribute('aria-expanded') === 'true';
+        monthToggle.setAttribute('aria-expanded', String(!expanded));
+        if (body) body.classList.toggle('hidden', expanded);
+        return;
+      }
+      const weekToggle = e.target.closest('.week-toggle');
+      if (weekToggle) {
+        const week = weekToggle.closest('.week');
+        if (!week) return;
+        const body = week.querySelector('.week-body');
+        const expanded = weekToggle.getAttribute('aria-expanded') === 'true';
+        weekToggle.setAttribute('aria-expanded', String(!expanded));
+        if (body) body.classList.toggle('hidden', expanded);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && (e.target.classList.contains('month-toggle') || e.target.classList.contains('week-toggle'))) {
+        e.preventDefault();
+        e.target.click();
+      }
+    });
+
+    // Escape key cerrar detalle si está abierto
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!courseDetail.classList.contains('hidden')) backBtn.click();
+      }
+    });
+
+    // -------------------------
+    // Inicialización
+    // -------------------------
+    function init() {
+      renderCourses(cursosData);
+      renderActivities(actividadesData);
+      // por defecto mostrar grid y ocultar detail
+      document.querySelector('.cursos').classList.remove('hidden');
+      courseDetail.classList.add('hidden');
+      courseDetail.setAttribute('aria-hidden', 'true');
+    }
+
+    // arrancar cuando DOM esté listo
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+
+    // -------------------------
+    // Exponer utilidades en window (solo para debugging, opcional)
+    // -------------------------
+    // window.__SC = { openCourseDetailById, renderCourses, renderActivities }; // comentar/descomentar si quieres debug
+  })();
+  </script>
+</body>
+</html>

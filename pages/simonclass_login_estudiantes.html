@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ingreso Estudiantes - Simón Class</title>
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="../css/simonclass_login_estudiantes.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+  <div class="login-container">
+    <!-- Imagen lateral -->
+    <div class="login-left">
+      <img src="../assets/images/escuela/estudiantes_animados.png" alt="Estudiantes animados"/>
+    </div>
+
+    <!-- Formulario -->
+    <div class="login-right">
+      <div class="login-form">
+        <h1><span class="logo-simon">SIMÓN</span> Class</h1>
+        <p class="subtitulo">Tu plataforma educativa escolar</p>
+
+        <form onsubmit="return validarLoginEstudiante(event)" autocomplete="off">
+          <label for="codigo">Código del estudiante</label>
+          <input type="text" id="codigo" name="codigo" placeholder="Ej: 20251234" required/>
+
+          <label for="contrasena">Contraseña</label>
+          <input type="password" id="contrasena" name="contrasena" placeholder="********" required/>
+
+          <label class="checkbox-container">
+            <input type="checkbox" onclick="mostrarContrasena('contrasena')"/>
+            Mostrar contraseña
+          </label>
+
+          <div class="acciones">
+            <a href="#" onclick="mostrarRecuperacion()">¿Olvidaste tu contraseña?</a>
+          </div>
+
+          <button type="submit">Iniciar sesión</button>
+          <p id="mensaje-error" class="error-text"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal recuperación -->
+  <div id="modal-recuperacion" class="modal" style="display: none;">
+    <div class="modal-contenido">
+      <span class="cerrar" onclick="cerrarModal()">&times;</span>
+      <h3>Recuperar contraseña</h3>
+      <p>Ingresa tu correo institucional para restablecer tu contraseña.</p>
+      <input type="email" id="correo-recuperacion" placeholder="Ej: estudiante@colegio.edu.pe"/>
+      <button onclick="enviarRecuperacion()">Enviar</button>
+      <p id="mensaje-recuperacion" class="mensaje"></p>
+    </div>
+  </div>
+
+  <!-- Firebase v12 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+    import { getDatabase, ref, get, child } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDIs08ZtL7LrXE_3C9Dvi6JB1iKZiWmBtc",
+      authDomain: "simonlogin-adc88.firebaseapp.com",
+      projectId: "simonlogin-adc88",
+      storageBucket: "simonlogin-adc88.appspot.com",
+      messagingSenderId: "710267399203",
+      appId: "1:710267399203:web:aeb21b42c8828ec1219596",
+      measurementId: "G-HN00J28F5K",
+      databaseURL: "https://simonlogin-adc88-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+
+    // Mostrar u ocultar contraseña
+    window.mostrarContrasena = function (idCampo) {
+      const campo = document.getElementById(idCampo);
+      campo.type = campo.type === "password" ? "text" : "password";
+    };
+
+    // Validación de login
+    window.validarLoginEstudiante = async function (event) {
+      event.preventDefault();
+
+      const codigo = document.getElementById("codigo").value.trim();
+      const clave = document.getElementById("contrasena").value;
+      const mensajeError = document.getElementById("mensaje-error");
+
+      mensajeError.textContent = "";
+      mensajeError.style.color = "red";
+
+      if (!codigo || !clave) {
+        mensajeError.textContent = "Completa todos los campos.";
+        return false;
+      }
+
+      try {
+        const snapshot = await get(child(ref(database), "usuarios/estudiante/" + codigo));
+
+        if (!snapshot.exists()) {
+          mensajeError.textContent = "Código de estudiante no encontrado.";
+          return false;
+        }
+
+        const data = snapshot.val();
+
+        if (data.password !== clave) {
+          mensajeError.textContent = "Contraseña incorrecta.";
+          return false;
+        }
+
+        if (!data.activo) {
+          mensajeError.textContent = "Cuenta inactiva. Comunícate con administración.";
+          return false;
+        }
+
+        // Guardar datos localmente
+        localStorage.setItem("estudianteCodigo", codigo);
+        localStorage.setItem("estudianteNombre", data.nombre || "Estudiante");
+
+        mensajeError.style.color = "green";
+        mensajeError.textContent = "Ingreso exitoso. Redirigiendo...";
+
+        // Limpieza de campos
+        document.getElementById("codigo").value = "";
+        document.getElementById("contrasena").value = "";
+
+        setTimeout(() => {
+          window.location.replace("simonclass_estudiantes.html");
+        }, 1000);
+
+      } catch (error) {
+        console.error("Error de conexión:", error);
+        mensajeError.textContent = "Error al conectar con la base de datos.";
+      }
+
+      return false;
+    };
+
+    // Mostrar modal
+    window.mostrarRecuperacion = function () {
+      document.getElementById("modal-recuperacion").style.display = "block";
+    };
+
+    // Cerrar modal
+    window.cerrarModal = function () {
+      document.getElementById("modal-recuperacion").style.display = "none";
+    };
+
+    // Simular recuperación
+    window.enviarRecuperacion = function () {
+      const correo = document.getElementById("correo-recuperacion").value.trim();
+      const mensaje = document.getElementById("mensaje-recuperacion");
+
+      if (!correo || !correo.includes("@")) {
+        mensaje.textContent = "Ingresa un correo válido.";
+        return;
+      }
+
+      mensaje.textContent = "Enlace de recuperación enviado.";
+
+      setTimeout(() => {
+        cerrarModal();
+        mensaje.textContent = "";
+        document.getElementById("correo-recuperacion").value = "";
+      }, 3000);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Horario de Clases - Colegio Simón Bolívar</title>
+  <link rel="stylesheet" href="../css/horario.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div class="portal-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/logo.png" alt="Logo del colegio" />
+      </div>
+
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="../index.html">🏠 Inicio</a></li>
+          <li><a href="colegio.html">🏫 El Colegio</a></li>
+          <li><a href="noticias.html">📰 Noticias</a></li>
+          <li><a href="aula.html">📚 Aula Virtual</a></li>
+          <li><a href="juegos.html">🎮 Juegos</a></li>
+          <li><a href="servicios.html">🛠️ Servicios</a></li>
+          <li><a href="contacto.html">📩 Contacto</a></li>
+        </ul>
+      </nav>
+
+      <footer class="sidebar-footer">
+        &copy; 2025 I.E. 31508 Simón Bolívar
+      </footer>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="portal-content">
+
+      <header class="portal-header">
+        <h1>Horario de Clases</h1>
+        <p>Consulta tu horario escolar según tu grado y sección</p>
+      </header>
+
+      <main class="portal-main">
+        <section class="content-box">
+          <h2>🕒 Consulta tu horario</h2>
+          <p>Selecciona tu grado y sección para visualizar el horario personalizado.</p>
+
+          <!-- Interfaz dinámica (futura integración con Firestore) -->
+          <div class="selector-horario">
+            <select id="gradoSelect">
+              <option value="">Seleccionar grado</option>
+              <option value="1">1°</option>
+              <option value="2">2°</option>
+              <option value="3">3°</option>
+              <option value="4">4°</option>
+              <option value="5">5°</option>
+              <option value="6">6°</option>
+            </select>
+
+            <select id="seccionSelect">
+              <option value="">Seleccionar sección</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+            </select>
+
+            <button id="btnVerHorario">Ver horario</button>
+          </div>
+
+          <!-- Imagen y PDF de respaldo -->
+          <div class="horario-visual">
+            <img src="../assets/images/horario_general.png" alt="Horario General" class="img-responsive" />
+            <p>
+              <a href="../assets/docs/horario_clases.pdf" target="_blank" class="btn-descargar">
+                📄 Descargar horario en PDF
+              </a>
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="portal-footer">
+        &copy; 2025 Colegio Simón Bolívar - Todos los derechos reservados
+      </footer>
+    </div>
+  </div>
+
+  <script type="module" src="../js/core/utils.js"></script>
+</body>
+</html>

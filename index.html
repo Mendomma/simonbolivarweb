@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Plataforma educativa digital de la I.E. 31508 Simón Bolívar - Huancayo, Perú" />
+  <meta name="author" content="Equipo de Desarrollo Simón Portal" />
+  <title>I.E. 31508 Simón Bolívar</title>
+
+  <!-- Fuentes y estilos -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/index.css" />
+  <link rel="icon" href="assets/images/escuela/logo.png" type="image/png" />
+
+  <!-- 🔗 Script modular de avisos (se mantiene) -->
+  <script type="module">
+    import { obtenerColeccion } from "./js/services/firestore-service.js";
+    import { mostrarToast, mostrarLoader, ocultarLoader } from "./js/core/utils.js";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const avisosContainer = document.getElementById("avisosLista");
+      if (!avisosContainer) return;
+
+      mostrarLoader("Cargando avisos...");
+
+      try {
+        const avisos = await obtenerColeccion("institucion/avisos");
+        ocultarLoader();
+
+        if (avisos.length > 0) {
+          avisosContainer.innerHTML = avisos
+            .map(a => `
+              <li>
+                <strong>${a.titulo}</strong>: ${a.descripcion}
+                ${a.fecha ? `<br><small>${new Date(a.fecha.seconds * 1000).toLocaleDateString("es-PE")}</small>` : ""}
+              </li>
+            `)
+            .join("");
+        } else {
+          avisosContainer.innerHTML = "<li>No hay avisos disponibles actualmente.</li>";
+        }
+      } catch (err) {
+        console.error("❌ Error al cargar avisos:", err);
+        mostrarToast("Error al obtener avisos", "error");
+        ocultarLoader();
+      }
+    });
+  </script>
+</head>
+
+<body>
+  <div class="wrapper">
+    <!-- 🧭 SIDEBAR (agregado Cine Escolar dentro de Servicios) -->
+    <aside class="sidebar" aria-label="Menú lateral">
+      <div class="sidebar-logo">
+        <img src="assets/images/escuela/logo.png" alt="Logo del colegio Simón Bolívar" loading="lazy" />
+      </div>
+
+      <nav>
+        <ul>
+          <li><a href="index.html" class="active">Inicio</a></li>
+          <li><a href="pages/colegio.html">El Colegio</a></li>
+          <li><a href="pages/noticias.html">Noticias</a></li>
+          <li><a href="pages/aula.html">Aula Virtual</a></li>
+          <li><a href="pages/juegos.html">Juegos</a></li>
+          <li>
+            <a href="pages/servicios.html">Servicios</a>
+            <!-- subapartado: Cine Escolar (link ancla a la sección en index) -->
+            <ul style="margin-left:12px; margin-top:.5rem;">
+              <li><a href="#cine">🎬 Cine Escolar</a></li>
+            </ul>
+          </li>
+          <li><a href="pages/contacto.html">Contacto</a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        &copy; 2025 I.E. 31508 Simón Bolívar
+      </div>
+    </aside>
+
+    <!-- 🌐 CONTENIDO PRINCIPAL -->
+    <div class="main-content">
+      <!-- HEADER -->
+      <header>
+        <img src="assets/images/escuela/logo1.png" alt="Logo institucional" class="logo-izquierda" loading="lazy" />
+        <img src="assets/images/escuela/insignia1.png" alt="Insignia del colegio" class="insignia-derecha" loading="lazy" />
+        <h1>I.E. 31508 - Simón Bolívar</h1>
+
+        <nav aria-label="Menú principal">
+          <ul class="nav-links">
+            <li><a href="index.html" class="active">Inicio</a></li>
+            <li><a href="pages/colegio.html">El Colegio</a></li>
+            <li><a href="pages/noticias.html">Noticias</a></li>
+            <li><a href="pages/aula.html">Aula Virtual</a></li>
+            <li><a href="pages/juegos.html">Juegos</a></li>
+            <li>
+              <a href="pages/servicios.html">Servicios</a>
+              <!-- subopción cine -->
+              <ul style="margin-left:12px; margin-top:.25rem;">
+                <li><a href="#cine">🎬 Cine Escolar</a></li>
+              </ul>
+            </li>
+            <li><a href="pages/contacto.html">Contacto</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <!-- MAIN -->
+      <main>
+        <!-- 🏫 INICIO (igual) -->
+        <section id="inicio">
+          <img src="assets/images/escuela/escuela.jpg" alt="Fachada del colegio" class="img-principal" loading="lazy" />
+          <p class="intro">Bienvenidos a la plataforma educativa digital de la <strong>I.E. 31508 Simón Bolívar</strong>.</p>
+        </section>
+
+        <!-- ... otras secciones (sobre, noticias, aula, juegos) ... -->
+
+        <!-- 🛠️ SERVICIOS -->
+        <section id="servicios">
+          <h2><a href="pages/servicios.html">Servicios Escolares</a></h2>
+          <ul class="grid-list">
+            <li><a href="pages/biblioteca.html">Biblioteca Virtual</a></li>
+            <li><a href="pages/horario.html">Horario de Clases</a></li>
+            <li><a href="pages/utiles.html">Lista de Útiles</a></li>
+            <li><a href="pages/actividades.html">Actividades Extracurriculares</a></li>
+            <!-- nueva opción que apunta al ancla #cine -->
+            <li><a href="#cine">🎬 Cine Escolar</a></li>
+          </ul>
+        </section>
+
+        <!-- 🍿 FUNCIÓN DE CINE PARA NIÑOS (sección principal, visible) -->
+        <section id="cine">
+          <h2>🎬 Función de Cine para Niños</h2>
+          <p>Elige tu película favorita y participa en nuestra encuesta escolar. Para votar ingresa DNI, grado y sección.</p>
+
+          <div class="cine-galeria" id="cineGaleria">
+            <!-- tarjetas generadas dinámicamente por JS -->
+          </div>
+        </section>
+
+        <!-- 🌟 MODAL DE PELÍCULA + FORMULARIO DE VOTO -->
+        <div id="modalPelicula" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+          <div class="modal-content">
+            <button class="close" aria-label="Cerrar modal">&times;</button>
+
+            <!-- poster -->
+            <img id="modalImg" src="" alt="Póster Película" />
+
+            <!-- cuerpo del modal -->
+            <div class="modal-body">
+              <div class="modal-left">
+                <h3 id="modalTitulo"></h3>
+                <p id="modalDescripcion"></p>
+                <p class="modal-info"><strong>Duración:</strong> <span id="modalDuracion"></span></p>
+                <div class="meta-list">
+                  <span id="metaGenero"></span>
+                  <span id="metaClasificacion"></span>
+                </div>
+              </div>
+
+              <div class="modal-actions">
+                <h4 style="margin-bottom:.5rem; color:var(--cine-title)">🎟️ Votar por esta película</h4>
+
+                <!-- formulario simple -->
+                <label for="inputDNI" style="display:block; text-align:left; margin-bottom:6px;">DNI del estudiante</label>
+                <input id="inputDNI" type="text" placeholder="Ej: 79069477" />
+
+                <label for="selectGrado" style="display:block; text-align:left; margin-top:8px; margin-bottom:6px;">Grado</label>
+                <select id="selectGrado">
+                  <option value="">Selecciona grado</option>
+                  <option value="primero">1° - Primero</option>
+                  <option value="segundo">2° - Segundo</option>
+                  <option value="tercero">3° - Tercero</option>
+                  <option value="cuarto">4° - Cuarto</option>
+                  <option value="quinto">5° - Quinto</option>
+                  <option value="sexto">6° - Sexto</option>
+                </select>
+
+                <label for="selectSeccion" style="display:block; text-align:left; margin-top:8px; margin-bottom:6px;">Sección</label>
+                <select id="selectSeccion">
+                  <option value="">Selecciona sección</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                </select>
+
+                <div style="margin-top:10px;">
+                  <button id="btnVotarGuardar" class="btn-vermas">💾 Enviar voto</button>
+                </div>
+
+                <div id="cineAlerta" class="alerta-ui" style="display:none; margin-top:12px;"></div>
+
+                <div style="margin-top:10px; font-size:0.9rem; color:var(--cine-muted)">
+                  <small>Nota: el voto quedará registrado con DNI, grado y sección bajo la fecha actual.</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTENIDO RESTANTE (contacto, footer) -->
+        <section id="contacto">
+          <h2><a href="pages/contacto.html">Contacto</a></h2>
+          <p><strong>Celular:</strong> 941 835 560</p>
+          <p><strong>Correo:</strong> 31508simonbolivar@gmail.com</p>
+          <iframe src="https://www.google.com/maps?q=WQX8+6C8,+Huancayo+12006&output=embed"
+                  width="100%" height="200" frameborder="0" allowfullscreen
+                  title="Ubicación del colegio"></iframe>
+
+          <form id="contactForm">
+            <input type="text" id="nombre" placeholder="Tu nombre" required />
+            <input type="email" id="correo" placeholder="Correo electrónico" required />
+            <textarea id="mensaje" placeholder="Escribe tu mensaje" required></textarea>
+            <button type="submit">Enviar</button>
+          </form>
+        </section>
+      </main>
+
+      <!-- FOOTER -->
+      <footer class="footer-global">
+        <p>&copy; 2025 I.E. 31508 Simón Bolívar</p>
+        <ul>
+          <li><a href="#">Política de privacidad</a></li>
+          <li><a href="#">Créditos y desarrolladores</a></li>
+          <li><a href="#">Redes sociales</a></li>
+          <li><a href="https://ugelhuancayo.gob.pe/" target="_blank" rel="noopener">UGEL Huancayo</a></li>
+          <li><a href="https://siagie.minedu.gob.pe/" target="_blank" rel="noopener">SIAGIE</a></li>
+          <li><a href="https://www.minedu.gob.pe/" target="_blank" rel="noopener">MINEDU</a></li>
+        </ul>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 🔌 Firebase + Lógica JS para Cine Escolar -->
+  <script type="module">
+    // IMPORTS FIREBASE (mismas versiones que usas para asistencia)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+    import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+    // === CONFIG FIREBASE (usa la tuya existente) ===
+    const firebaseConfig = {
+      apiKey: "AIzaSyDIs08ZtL7LrXE_3C9Dvi6JB1iKZiWmBtc",
+      authDomain: "simonlogin-adc88.firebaseapp.com",
+      projectId: "simonlogin-adc88",
+      storageBucket: "simonlogin-adc88.appspot.com",
+      messagingSenderId: "710267399203",
+      appId: "1:710267399203:web:aeb21b42c8828ec1219596",
+      databaseURL: "https://simonlogin-adc88-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const dbRealtime = getDatabase(app);
+    const dbFirestore = getFirestore(app);
+
+    // === LISTA DE PELÍCULAS (puedes editar textos/imagenes) ===
+    const peliculas = [
+      { id: 1, titulo: "Demon Slayer – El Castillo Infinito", descripcion: "Tanjiro y la Compañía Matademonios se enfrentan en el legendario Castillo Infinito.", duracion: "2h 35min", img: "assets/images/cine/demon_slayer_castillo_infinito.jpg" },
+      { id: 2, titulo: "Mascotas al Rescate 2", descripcion: "Secuela de aventuras con tus mascotas favoritas en una nueva misión.", duracion: "1h 35min", img: "assets/images/cine/mascotas_al_rescate_2.jpg" },
+      { id: 3, titulo: "Los Tipos Malos 2", descripcion: "Los Tipos Malos regresan con nuevas travesuras y un nuevo atraco lleno de humor.", duracion: "1h 44min", img: "assets/images/cine/los_tipos_malos_2.jpg" },
+      { id: 4, titulo: "La Casa de Muñecas de Gabby", descripcion: "Gabby y sus amigos viven una aventura dentro de la casa de muñecas.", duracion: "1h 10min", img: "assets/images/cine/la_casa_de_munecas_gabby.jpg" },
+      { id: 5, titulo: "Jurassic World: Renace", descripcion: "Nueva entrega de la saga Jurassic World con más dinosaurios y aventura.", duracion: "2h 05min", img: "assets/images/cine/jurassic_world_renace.jpg" },
+      { id: 6, titulo: "Frankie", descripcion: "Frankie (2019) — confirmar si es la versión correcta para niños.", duracion: "1h 30min", img: "assets/images/cine/frankie.jpg" },
+      { id: 7, titulo: "Depredador: Tierras Salvajes", descripcion: "Una nueva historia del universo Depredador (Predator: Badlands).", duracion: "1h 50min", img: "assets/images/cine/depredador_tierras_salvajes.jpg" },
+      { id: 8, titulo: "Dora: Aventuras mágicas en el Reino de las Sirenas", descripcion: "Dora y Botas se transforman en sirenas y viven una aventura submarina.", duracion: "1h 20min", img: "assets/images/cine/dora_reino_sirenas.jpg" }
+    ];
+
+    // === ELEMENTOS DOM ===
+    const cineGaleria = document.getElementById("cineGaleria");
+    const modal = document.getElementById("modalPelicula");
+    const modalImg = document.getElementById("modalImg");
+    const modalTitulo = document.getElementById("modalTitulo");
+    const modalDescripcion = document.getElementById("modalDescripcion");
+    const modalDuracion = document.getElementById("modalDuracion");
+    const btnVotarGuardar = document.getElementById("btnVotarGuardar");
+    const closeBtn = document.querySelector("#modalPelicula .close");
+    const inputDNI = document.getElementById("inputDNI");
+    const selectGrado = document.getElementById("selectGrado");
+    const selectSeccion = document.getElementById("selectSeccion");
+    const cineAlerta = document.getElementById("cineAlerta");
+
+    let peliculaActiva = null;
+
+    // Renderizamos la galería dinámicamente
+    function renderGaleria() {
+      cineGaleria.innerHTML = peliculas.map(p => `
+        <div class="pelicula-card" data-id="${p.id}" tabindex="0" role="button" aria-pressed="false">
+          <img src="${p.img}" alt="${p.titulo}" loading="lazy" />
+          <h3>${p.titulo}</h3>
+          <p style="color:var(--cine-muted); margin:0 1rem 1rem; font-size:.9rem;">${p.descripcion.substring(0,90)}${p.descripcion.length>90?'...':''}</p>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".pelicula-card").forEach(card => {
+        card.addEventListener("click", () => abrirModal(parseInt(card.dataset.id)));
+        card.addEventListener("keypress", (e) => { if (e.key === "Enter") abrirModal(parseInt(card.dataset.id)); });
+      });
+    }
+
+    renderGaleria();
+
+    // Abrir modal y llenar info
+    function abrirModal(id) {
+      const peli = peliculas.find(p => p.id === id);
+      peliculaActiva = peli;
+      modalImg.src = peli.img;
+      modalTitulo.textContent = peli.titulo;
+      modalDescripcion.textContent = peli.descripcion;
+      modalDuracion.textContent = peli.duracion || "Duración no disponible";
+      cineAlerta.style.display = "none";
+      inputDNI.value = "";
+      selectGrado.value = "";
+      selectSeccion.value = "";
+      modal.classList.remove("hidden");
+      // focus en DNI
+      setTimeout(() => inputDNI.focus(), 220);
+    }
+
+    // Cerrar modal
+    closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+    window.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+
+    // Validación simple DNI (solo números y 7-8 dígitos)
+    function validarDNI(dni) {
+      return /^\d{7,8}$/.test(String(dni).trim());
+    }
+
+    // Obtener fecha ISO (YYYY-MM-DD)
+    function fechaHoyISO() {
+      return new Date().toISOString().split("T")[0];
+    }
+    function horaActual() {
+      return new Date().toLocaleTimeString("es-PE", { hour12: false });
+    }
+
+    // Intentar obtener nombre del estudiante desde Firestore (ruta similar a la de asistencia)
+    async function intentarNombreEstudiante(grado, seccion, dni) {
+      try {
+        if (!grado || !seccion || !dni) return null;
+        const rutaColeccion = `usuarios/estudiantes/sb_e/${grado}/${seccion}`;
+        // La estructura utilizada antes fue collection(dbFirestore, ruta)
+        const docRef = doc(dbFirestore, `${rutaColeccion}/${dni}`);
+        const snap = await getDoc(docRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          return { nombre: data.nombre || "", apellido: data.apellido || "" };
+        }
+        return null;
+      } catch (err) {
+        console.error("Error buscando estudiante:", err);
+        return null;
+      }
+    }
+
+    // Guardar voto en Firestore
+    async function guardarVotoFirestore({ pelicula, grado, seccion, dni, nombreCompleto }) {
+      try {
+        const fecha = fechaHoyISO();
+        const hora = horaActual();
+        const rutaDoc = `cine_votos/${fecha}/estudiantes/${grado}/${seccion}/${dni}`;
+        const votoDocRef = doc(dbFirestore, rutaDoc);
+
+        const existing = await getDoc(votoDocRef);
+        if (existing.exists()) {
+          // confirmar sobrescritura
+          const confirmOverwrite = confirm("Ya existe un voto registrado para este DNI hoy. ¿Deseas sobrescribirlo?");
+          if (!confirmOverwrite) return { ok: false, message: "Operación cancelada por usuario." };
+        }
+
+        await setDoc(votoDocRef, {
+          pelicula,
+          grado,
+          seccion,
+          dni,
+          nombre: nombreCompleto || "",
+          fecha,
+          hora,
+          registrado_por: "ESTUDIANTE_WEB"
+        });
+
+        return { ok: true };
+      } catch (err) {
+        console.error("Error guardando voto:", err);
+        return { ok: false, message: "Error al guardar en la base de datos." };
+      }
+    }
+
+    // Mostrar alerta dentro del modal
+    function mostrarAlertaCine(msg, exito = true) {
+      cineAlerta.textContent = msg;
+      cineAlerta.className = `alerta-ui ${exito ? "alerta-exito" : "alerta-error"}`;
+      cineAlerta.style.display = "block";
+      // auto esconder en 4s
+      setTimeout(() => { cineAlerta.style.display = "none"; }, 4000);
+    }
+
+    // Evento click para guardar voto
+    btnVotarGuardar.addEventListener("click", async () => {
+      const dni = inputDNI.value.trim();
+      const grado = selectGrado.value;
+      const seccion = selectSeccion.value;
+      if (!peliculaActiva) {
+        mostrarAlertaCine("❌ Película no seleccionada.", false);
+        return;
+      }
+      if (!validarDNI(dni)) {
+        mostrarAlertaCine("❌ DNI inválido. Ingrese 7 u 8 dígitos.", false);
+        inputDNI.focus();
+        return;
+      }
+      if (!grado) {
+        mostrarAlertaCine("❌ Selecciona el grado.", false);
+        selectGrado.focus();
+        return;
+      }
+      if (!seccion) {
+        mostrarAlertaCine("❌ Selecciona la sección.", false);
+        selectSeccion.focus();
+        return;
+      }
+
+      // intentar obtener nombre
+      const persona = await intentarNombreEstudiante(grado, seccion, dni);
+      const nombreCompleto = persona ? `${persona.apellido || ""} ${persona.nombre || ""}`.trim() : "";
+
+      // guardar voto
+      btnVotarGuardar.disabled = true;
+      btnVotarGuardar.textContent = "Guardando...";
+
+      const resultado = await guardarVotoFirestore({
+        pelicula: peliculaActiva.titulo,
+        grado,
+        seccion,
+        dni,
+        nombreCompleto
+      });
+
+      btnVotarGuardar.disabled = false;
+      btnVotarGuardar.textContent = "💾 Enviar voto";
+
+      if (resultado.ok) {
+        mostrarAlertaCine("✅ Voto registrado correctamente.", true);
+        // opcional: cerrar modal después de 1.2s
+        setTimeout(() => modal.classList.add("hidden"), 1200);
+      } else {
+        mostrarAlertaCine("❌ " + (resultado.message || "No se pudo registrar el voto."), false);
+      }
+    });
+
+    // FIN del módulo JS
+  </script>
+</body>
+</html>

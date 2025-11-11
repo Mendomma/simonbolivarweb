@@ -1,0 +1,141 @@
+/* ==========================================================
+💡 ESTILOS MODULARES — SECCIÓN DE SERVICIOS
+I.E. 31508 Simón Bolívar — Portal Institucional
+========================================================== */
+
+header {
+  background-color: #03a9f4;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  position: fixed;
+  top: 0;
+  left: 300px;
+  width: calc(100% - 340px);
+  z-index: 1000;
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+  font-family: "Poppins", sans-serif;
+}
+
+.logo-izquierda,
+.insignia-derecha {
+  position: absolute;
+  top: 10px;
+  width: 60px;
+  height: auto;
+}
+
+.logo-izquierda { left: 20px; }
+.insignia-derecha { right: 20px; }
+
+/* ---------- CONTENIDO PRINCIPAL ---------- */
+main {
+  margin-top: 120px;
+  padding: 2rem;
+  font-family: "Poppins", sans-serif;
+  color: #333;
+}
+
+.servicios-seccion {
+  background-color: #e0f7fa;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.servicios-seccion h2 {
+  font-size: 28px;
+  color: #01579b;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.intro-text {
+  text-align: center;
+  color: #444;
+  margin-bottom: 2rem;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 1rem;
+}
+
+/* ---------- GRID DE SERVICIOS ---------- */
+.servicios-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2rem;
+  margin-top: 1rem;
+}
+
+/* ---------- TARJETA DE SERVICIO ---------- */
+.servicio-card {
+  background-color: white;
+  padding: 1.5rem;
+  border-radius: 16px;
+  width: 250px;
+  text-align: center;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  cursor: pointer;
+}
+
+.servicio-card:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+.servicio-card img {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  margin-bottom: 1rem;
+  transition: transform 0.3s ease;
+}
+
+.servicio-card:hover img {
+  transform: rotate(4deg) scale(1.05);
+}
+
+.servicio-card h3 {
+  color: #0277bd;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.servicio-card p {
+  font-size: 0.9rem;
+  color: #555;
+  line-height: 1.5;
+}
+
+/* ---------- FOOTER ---------- */
+.footer-global {
+  text-align: center;
+  padding: 1rem;
+  margin-top: 2rem;
+  color: #01579b;
+  font-size: 0.9rem;
+}
+
+/* ---------- RESPONSIVIDAD ---------- */
+@media (max-width: 768px) {
+  header {
+    left: 0;
+    width: 100%;
+    border-radius: 0;
+  }
+
+  main {
+    margin-top: 160px;
+    padding: 1rem;
+  }
+
+  .servicio-card {
+    width: 90%;
+    max-width: 300px;
+  }
+}

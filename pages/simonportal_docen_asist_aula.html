@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simón Portal - Registro en Aula</title>
+  <link rel="stylesheet" href="../css/simonportal_docen_asist_aula.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Inter', sans-serif; background:#f4f7fb; margin:0; }
+    .main-content { padding: 1rem 2rem; }
+    .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; }
+    .tarjeta { background:#fff; border-radius:12px; padding:1rem; margin-bottom:1rem; box-shadow:0 3px 6px rgba(0,0,0,.1); }
+    .tarjeta.grande { min-height:300px; }
+    .lista-estudiantes .estudiante { 
+      display:flex; justify-content:space-between; align-items:center; 
+      border-bottom:1px solid #eee; padding:.5rem 0; transition:background .3s;
+    }
+    .estudiante.asistio { background:#e6f8ec; }
+    .estudiante.falto { background:#fdeaea; }
+    .estudiante.inactivo { background:#e0e0e0; color:#555; opacity:0.8; }
+    .btn-guardar { background:#0077cc; color:#fff; padding:.7rem 1.2rem; border:none; border-radius:8px; cursor:pointer; font-weight:600; transition: all .3s; }
+    .btn-guardar:hover { background:#005fa3; }
+    .btn-volver { margin-top:1rem; display:inline-block; text-decoration:none; background:#666; color:#fff; padding:.5rem 1rem; border-radius:6px; }
+    .switch { position: relative; display:inline-block; width:50px; height:24px; }
+    .switch input { opacity:0; width:0; height:0; }
+    .slider { position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background-color:#ccc; border-radius:24px; transition:.4s; }
+    .slider:before { position:absolute; content:""; height:18px; width:18px; left:3px; bottom:3px; background:white; border-radius:50%; transition:.4s; }
+    input:checked + .slider { background:#4caf50; }
+    input:checked + .slider:before { transform: translateX(26px); }
+    input:disabled + .slider { background:#aaa; cursor:not-allowed; }
+    .alerta-ui { margin-top:1rem; padding:.7rem 1rem; border-radius:8px; display:none; font-weight:600; }
+    .alerta-exito { background:#e6f8ec; color:#256029; }
+    .alerta-error { background:#fdeaea; color:#a12525; }
+    .grafico-barra { margin-top:1rem; height:20px; width:100%; background:#eee; border-radius:10px; overflow:hidden; }
+    .barra-presente { height:100%; background:#4caf50; transition:width .5s; }
+  </style>
+</head>
+<body>
+  <div class="main-content">
+    <header class="header">
+      <h2 id="titulo-aula">👨‍🏫 Registro en aula</h2>
+      <p id="resumen">📊 Cargando...</p>
+    </header>
+
+    <main class="dashboard">
+      <section class="tarjeta grande animada">
+        <h3>📋 Lista de estudiantes</h3>
+        <div id="listaEstudiantes" class="lista-estudiantes">
+          <p>Cargando estudiantes...</p>
+        </div>
+        <div class="grafico-barra">
+          <div id="barraPresente" class="barra-presente" style="width:0%"></div>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        <button class="btn-guardar" onclick="guardarAsistencia()">💾 Guardar asistencia</button>
+        <a href="simonportal_docentes.html" class="btn-volver">⬅ Volver al portal</a>
+        <div id="alertaUI" class="alerta-ui"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+    import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDIs08ZtL7LrXE_3C9Dvi6JB1iKZiWmBtc",
+      authDomain: "simonlogin-adc88.firebaseapp.com",
+      projectId: "simonlogin-adc88",
+      storageBucket: "simonlogin-adc88.appspot.com",
+      messagingSenderId: "710267399203",
+      appId: "1:710267399203:web:aeb21b42c8828ec1219596",
+      databaseURL: "https://simonlogin-adc88-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const dbRealtime = getDatabase(app);   
+    const dbFirestore = getFirestore(app); 
+
+    let datosProfesor = null;
+    let listaEstudiantes = [];
+
+    function extraerGradoSeccion(seccionTexto) {
+      const numero = parseInt(seccionTexto[0]);
+      const letra = seccionTexto[1];
+      const grados = ["", "primero", "segundo", "tercero", "cuarto", "quinto", "sexto"];
+      return { grado: grados[numero], seccion: letra };
+    }
+
+    async function cargarDatosProfesor() {
+      const dni = localStorage.getItem("usuarioDocente");
+      if (!dni) {
+        window.location.href = "simonportal_login_docentes.html";
+        return;
+      }
+      try {
+        const profesorRef = ref(dbRealtime, `usuarios/docente/${dni}`);
+        const snapshot = await get(profesorRef);
+
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          datosProfesor = { dni: dni, nombre: data.nombre, seccion: data.seccion };
+          document.getElementById("titulo-aula").textContent =
+            `👨‍🏫 Registro en aula - Prof. ${data.nombre} (${data.seccion})`;
+
+          const { grado, seccion } = extraerGradoSeccion(data.seccion);
+          cargarEstudiantes(grado, seccion);
+        } else {
+          mostrarAlerta("⚠ No se encontró información del docente.", false);
+        }
+      } catch (err) {
+        console.error("❌ Error al cargar datos del profesor:", err);
+        mostrarAlerta("❌ Error cargando datos del profesor.", false);
+      }
+    }
+
+    async function cargarEstudiantes(grado, seccion) {
+      const ruta = `usuarios/estudiantes/sb_e/${grado}/${seccion}`;
+      try {
+        const snapshot = await getDocs(collection(dbFirestore, ruta));
+
+        if (snapshot.empty) {
+          document.getElementById("listaEstudiantes").innerHTML = "<p>No hay estudiantes registrados.</p>";
+          return;
+        }
+
+        listaEstudiantes = [];
+        snapshot.forEach(docSnap => {
+          const data = docSnap.data();
+          const activo = data.activo !== false;
+          listaEstudiantes.push({
+            dni: docSnap.id,
+            nombre: data.nombre,
+            apellido: data.apellido,
+            asistio: activo,
+            activo: activo
+          });
+        });
+
+        listaEstudiantes.sort((a, b) => {
+          if (a.activo !== b.activo) return b.activo - a.activo;
+          return a.apellido.localeCompare(b.apellido);
+        });
+
+        mostrarEstudiantes();
+        actualizarResumen();
+      } catch (error) {
+        console.error("❌ Error al cargar estudiantes:", error);
+        mostrarAlerta("❌ Error cargando estudiantes.", false);
+      }
+    }
+
+    function mostrarEstudiantes() {
+      let listaHTML = "";
+      listaEstudiantes.forEach((est, idx) => {
+        const claseEstado = est.activo 
+          ? (est.asistio ? "asistio" : "falto") 
+          : "inactivo";
+        const disabled = est.activo ? "" : "disabled";
+
+        listaHTML += `
+          <div class="estudiante ${claseEstado}">
+            <div class="info">
+              <p><strong>${idx + 1}. ${est.apellido}, ${est.nombre}</strong> ${!est.activo ? "(Retirado)" : ""}</p>
+              <p>DNI: ${est.dni}</p>
+            </div>
+            <div class="switch-container">
+              <label class="switch">
+                <input type="checkbox" ${est.asistio ? "checked" : ""} ${disabled} onchange="cambiarEstado(${idx}, this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById("listaEstudiantes").innerHTML = listaHTML;
+    }
+
+    window.cambiarEstado = function(index, asistio) {
+      listaEstudiantes[index].asistio = asistio;
+      mostrarEstudiantes();
+      actualizarResumen();
+    };
+
+    function actualizarResumen() {
+      const activos = listaEstudiantes.filter(e => e.activo);
+      const total = activos.length;
+      const presentes = activos.filter(e => e.asistio).length;
+      const faltaron = total - presentes;
+      document.getElementById("resumen").textContent =
+        `✅ Presentes: ${presentes} | ❌ Faltaron: ${faltaron} | 👥 Activos: ${total}`;
+      const porcentaje = total > 0 ? (presentes / total) * 100 : 0;
+      document.getElementById("barraPresente").style.width = porcentaje + "%";
+    }
+
+    window.guardarAsistencia = async function() {
+      if (!datosProfesor || listaEstudiantes.length === 0) return;
+
+      const { grado, seccion } = extraerGradoSeccion(datosProfesor.seccion);
+      const fechaHoy = new Date().toISOString().split("T")[0];
+      const hora = new Date().toLocaleTimeString("es-PE", { hour12: false });
+
+      try {
+        const rutaDia = `asistencias_control/estudiantes/${grado}/${seccion}/${fechaHoy}`;
+        const controlDoc = doc(dbFirestore, `${rutaDia}/${datosProfesor.dni}`);
+        const controlSnap = await getDoc(controlDoc);
+
+        // Control de máximo 3 modificaciones por día
+        if (controlSnap.exists()) {
+          const data = controlSnap.data();
+          if (data.intentos && data.intentos >= 3) {
+            mostrarAlerta("❌ Ya alcanzó el límite de 3 modificaciones hoy.", false);
+            return;
+          }
+          await updateDoc(controlDoc, { intentos: (data.intentos || 1) + 1 });
+        } else {
+          await setDoc(controlDoc, {
+            docente: datosProfesor.dni,
+            nombre_docente: datosProfesor.nombre,
+            grado,
+            seccion,
+            fecha: fechaHoy,
+            intentos: 1
+          });
+        }
+
+        // Guardar asistencias de los estudiantes activos
+        for (let est of listaEstudiantes) {
+          if (!est.activo) continue;
+          const refDoc = doc(dbFirestore, `${rutaDia}/${est.dni}`);
+          await setDoc(refDoc, {
+            estado: est.asistio ? "ASISTIÓ" : "FALTÓ",
+            nombre: est.nombre,
+            apellido: est.apellido,
+            hora: hora,
+            tipo_registro: "DOCENTE_AULA",
+            registrado_por: datosProfesor.dni
+          });
+        }
+
+        mostrarAlerta("✅ Asistencia guardada correctamente. Redirigiendo...", true);
+        setTimeout(() => { window.location.href = "simonportal_docentes.html"; }, 5000);
+
+      } catch (err) {
+        console.error("❌ Error guardando asistencia:", err);
+        mostrarAlerta("❌ Hubo un error al guardar.", false);
+      }
+    };
+
+    function mostrarAlerta(msg, exito) {
+      const alerta = document.getElementById("alertaUI");
+      alerta.textContent = msg;
+      alerta.className = `alerta-ui ${exito ? "alerta-exito" : "alerta-error"}`;
+      alerta.style.display = "block";
+    }
+
+    cargarDatosProfesor();
+  </script>
+</body>
+</html>

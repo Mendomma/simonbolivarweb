@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simón Portal - Panel del Director</title>
+
+  <!-- =========================
+       CSS externo (neumorfismo + glass)
+       Archivo: ../css/simonportal_ad_director.css
+       ========================= -->
+  <link rel="stylesheet" href="../css/simonportal_ad_director.css" />
+
+  <!-- Librerías adicionales -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/file-saver/dist/FileSaver.min.js"></script>
+</head>
+
+<body>
+  <!-- HAMBURGER (movil) -->
+  <button class="hamburger" id="btn-hamburger" aria-label="Mostrar menú">☰</button>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+    <div class="logo">Simón <span>Portal</span></div>
+    <nav aria-label="Menú principal">
+      <ul>
+        <li><a href="#" data-section="inicio" class="active">🏠 Inicio</a></li>
+        <li><a href="#" data-section="docentes">👨‍🏫 Docentes</a></li>
+        <li><a href="#" data-section="estudiantes">👩‍🎓 Estudiantes</a></li>
+        <li><a href="#" data-section="planificacion">🗓️ Planificación</a></li>
+        <li><a href="#" data-section="reportes">📊 Reportes</a></li>
+        <li><a href="#" data-section="asistente-ia">🧠 Asistente IA</a></li>
+        <li><a href="#" data-section="recordatorios">🕒 Recordatorios</a></li>
+        <li><a href="#" data-section="comunicados">📢 Comunicados</a></li>
+        <li><a href="#" data-section="configuracion">⚙️ Configuración</a></li>
+        <li><a href="#" id="btn-logout" data-section="logout">🚪 Cerrar sesión</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <div class="main-wrapper" id="main-wrapper">
+    <!-- HEADER -->
+    <header class="header" role="banner">
+      <h1>SIMÓN Portal - Director</h1>
+      <div class="user-info" role="region" aria-label="Información del usuario">
+        <span id="bienvenida-text">Bienvenido, Director...</span>
+        <img src="https://via.placeholder.com/48" alt="avatar" class="avatar" />
+      </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main>
+      <!-- INICIO (estático) con tabs integrados -->
+      <section id="inicio" class="active" aria-labelledby="titulo-inicio">
+        <h2 id="titulo-inicio">📌 Panel Principal</h2>
+
+        <div class="director-profile" aria-live="polite">
+          <img src="https://via.placeholder.com/80" alt="Avatar del director" />
+          <div class="info">
+            <div id="director-nombre">Director</div>
+            <div id="director-rol" class="muted">DIRECTOR</div>
+            <div id="director-correo" class="muted small">—</div>
+          </div>
+        </div>
+
+        <!-- START: Subtabs para las tarjetas principales (ahora integradas como tabs) -->
+        <div class="subtabs" style="margin-top:14px;" role="tablist" aria-label="Panel principal - pestañas">
+          <div class="tab-buttons" role="presentation" aria-hidden="true">
+            <button class="tab-btn active tarjeta-btn" data-target="tab-pei" aria-controls="tab-pei" role="tab" aria-selected="true">📘 PEI, PAT, PCI</button>
+            <button class="tab-btn tarjeta-btn" data-target="tab-manual" aria-controls="tab-manual" role="tab" aria-selected="false">📕 Manual del directivo</button>
+            <button class="tab-btn tarjeta-btn" data-target="tab-asistencia" aria-controls="tab-asistencia" role="tab" aria-selected="false">🧑‍🏫 Control de asistencia</button>
+            <button class="tab-btn tarjeta-btn" data-target="tab-reportes" aria-controls="tab-reportes" role="tab" aria-selected="false">📈 Reportes generales</button>
+            <button class="tab-btn tarjeta-btn" data-target="tab-recursos" aria-controls="tab-recursos" role="tab" aria-selected="false">🗂️ Gestión de recursos</button>
+          </div>
+
+          <div class="tab-panels">
+            <div class="tab-content active" id="tab-pei" role="tabpanel" aria-labelledby="" tabindex="0">
+              <h3>📘 PEI, PAT, PCI</h3>
+              <p>Aquí puedes administrar el PEI institucional, PAT y PCI. Reemplaza este contenido con los formularios o componentes que necesites (subir documentos, ver tablas, descargar plantillas, etc.).</p>
+              <div style="margin-top:12px;">
+                <button class="small-action" data-action="abrir-pei">Abrir PEI</button>
+                <button class="small-action" data-action="subir-pei">Subir documento</button>
+              </div>
+            </div>
+
+            <div class="tab-content" id="tab-manual" role="tabpanel" aria-hidden="true" tabindex="0">
+              <h3>📕 Manual del directivo</h3>
+              <p>Accede a versiones del manual, guías y políticas internas. Coloca aquí enlaces a PDFs, visualizadores o modales con el contenido.</p>
+            </div>
+
+            <div class="tab-content" id="tab-asistencia" role="tabpanel" aria-hidden="true" tabindex="0">
+              <h3>🧑‍🏫 Control de asistencia</h3>
+              <p>Panel de control para la asistencia docente: filtros por fecha, exportar CSV y ver registros. Integra aquí tu tabla o componentes dinámicos.</p>
+            </div>
+
+            <div class="tab-content" id="tab-reportes" role="tabpanel" aria-hidden="true" tabindex="0">
+              <!-- ==== AQUI COLOCO LA NUEVA INTERFAZ DE "REPORTES → ASISTENCIAS" PARA EL DIRECTOR ==== -->
+              <h3>📈 Reportes - Asistencias (Director)</h3>
+
+              <!-- FILTROS -->
+              <div class="subtabs" style="margin-top:10px;">
+                <div class="tab-buttons" style="padding-bottom:8px;">
+                  <!-- quick helper buttons -->
+                  <button class="tab-btn" id="btnFiltroReset" data-action="reset-filtros">🔄 Reset filtros</button>
+                </div>
+
+                <div style="display:flex; gap:14px; flex-wrap:wrap;">
+                  <div style="min-width:220px;">
+                    <label for="directorTipoUsuario">Tipo</label>
+                    <select id="directorTipoUsuario" class="small select">
+                      <option value="estudiantes">Estudiantes</option>
+                      <option value="profesores">Docentes</option>
+                      <option value="administrativos">Administrativos</option>
+                      <option value="todos">Todos (combinado)</option>
+                    </select>
+                  </div>
+
+                  <div style="min-width:220px;">
+                    <label for="directorViewMode">Modo de fecha</label>
+                    <select id="directorViewMode" class="small select">
+                      <option value="day">Día</option>
+                      <option value="range">Rango</option>
+                      <option value="month">Mes</option>
+                    </select>
+                  </div>
+
+                  <div id="dir-group-day" style="min-width:200px;">
+                    <label for="directorFechaDia">Fecha</label>
+                    <input type="date" id="directorFechaDia" class="small" />
+                  </div>
+
+                  <div id="dir-group-range" class="controls-hidden" style="min-width:320px;">
+                    <label>Rango</label>
+                    <div style="display:flex; gap:8px;">
+                      <input type="date" id="directorFechaInicio" class="small" />
+                      <input type="date" id="directorFechaFin" class="small" />
+                    </div>
+                  </div>
+
+                  <div id="dir-group-month" class="controls-hidden" style="min-width:200px;">
+                    <label for="directorMes">Mes</label>
+                    <input type="month" id="directorMes" class="small" />
+                  </div>
+
+                  <div style="min-width:160px;">
+                    <label for="directorTurno">Turno</label>
+                    <select id="directorTurno" class="small select">
+                      <option value="all">Todos</option>
+                      <option value="manana">Mañana</option>
+                      <option value="tarde">Tarde</option>
+                    </select>
+                  </div>
+
+                  <div style="min-width:120px;">
+                    <label for="directorGrado">Grado</label>
+                    <select id="directorGrado" class="small select">
+                      <option value="all">Todos</option>
+                      <option value="primero">1°</option>
+                      <option value="segundo">2°</option>
+                      <option value="tercero">3°</option>
+                      <option value="cuarto">4°</option>
+                      <option value="quinto">5°</option>
+                      <option value="sexto">6°</option>
+                    </select>
+                  </div>
+
+                  <div style="min-width:120px;">
+                    <label for="directorSeccion">Sección</label>
+                    <select id="directorSeccion" class="small select">
+                      <option value="all">Todas</option>
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                    </select>
+                  </div>
+
+                  <div style="min-width:220px;">
+                    <label for="directorSearch">Buscar (DNI / Nombre)</label>
+                    <input id="directorSearch" class="small search" placeholder="DNI, Nombre o Apellido" />
+                  </div>
+
+                  <div style="display:flex; align-items:flex-end; gap:8px;">
+                    <button class="btn" id="directorConsultar">Consultar</button>
+                    <button class="btn" id="directorExportExcel">📤 Exportar Excel</button>
+                    <button class="btn" id="directorExportPDF">🖨️ Exportar PDF</button>
+                    <button class="btn" id="directorClearTable">🧹 Limpiar</button>
+                  </div>
+                </div>
+
+                <!-- métricas -->
+                <div class="metricas" id="directorMetricas" style="margin-top:12px; display:flex; gap:12px;">
+                  <div class="metric"><span class="metric-label">Total</span><strong id="dir-total">0</strong></div>
+                  <div class="metric"><span class="metric-label">Puntuales</span><strong id="dir-puntuales">0</strong></div>
+                  <div class="metric"><span class="metric-label">Tarde</span><strong id="dir-tarde">0</strong></div>
+                  <div class="metric"><span class="metric-label">Faltas/Ext.</span><strong id="dir-faltas">0</strong></div>
+                </div>
+
+                <!-- gráficos -->
+                <div style="display:flex; gap:12px; margin-top:12px; flex-wrap:wrap;">
+                  <div style="width:320px; min-width:220px;">
+                    <canvas id="dirPieChart" style="max-height:260px;"></canvas>
+                  </div>
+                  <div style="width:420px; min-width:220px;">
+                    <canvas id="dirBarChart" style="max-height:260px;"></canvas>
+                  </div>
+                </div>
+
+                <!-- tabla de resultados -->
+                <div class="table-wrapper" style="margin-top:12px; overflow:auto;">
+                  <table id="directorTabla" role="table" style="min-width:1100px;">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>DNI</th>
+                        <th>Apellidos</th>
+                        <th>Nombres</th>
+                        <th>Tipo Usuario</th>
+                        <th>Grado</th>
+                        <th>Sección</th>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Evento</th>
+                        <th>Estado</th>
+                        <th>Registrado por</th>
+                        <th>Observación</th>
+                      </tr>
+                    </thead>
+                    <tbody id="directorCuerpo">
+                      <!-- se llena dinámicamente -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- paginación simple -->
+                <div style="margin-top:10px; display:flex; gap:8px; align-items:center;">
+                  <div id="dirPageInfo">Registros: 0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-content" id="tab-recursos" role="tabpanel" aria-hidden="true" tabindex="0">
+              <h3>🗂️ Gestión de recursos</h3>
+              <p>Gestión de inventario, asignación de materiales y solicitudes. Inserta formularios y listados.</p>
+            </div>
+          </div>
+        </div>
+        <!-- END: Subtabs para las tarjetas principales -->
+      </section>
+
+      <!-- DOCENTES: el contenido de tabs se inyecta dinámicamente -->
+      <section id="docentes" aria-labelledby="titulo-docentes"><h2 id="titulo-docentes">👨‍🏫 Gestión de Docentes</h2></section>
+
+      <!-- ESTUDIANTES -->
+      <section id="estudiantes" aria-labelledby="titulo-estudiantes">
+        <h2 id="titulo-estudiantes">👩‍🎓 Estudiantes</h2>
+        <p>Visualización consolidada del estado académico general.</p>
+      </section>
+
+      <!-- PLANIFICACIÓN -->
+      <section id="planificacion" aria-labelledby="titulo-planificacion"><h2 id="titulo-planificacion">🗓️ Planificación</h2></section>
+
+      <!-- REPORTES (ya usado arriba pero mantenemos por compatibilidad) -->
+      <section id="reportes" aria-labelledby="titulo-reportes" style="display:none;"><h2 id="titulo-reportes">📊 Reportes Institucionales</h2></section>
+
+      <!-- ASISTENTE IA -->
+      <section id="asistente-ia" aria-labelledby="titulo-ia"><h2 id="titulo-ia">🧠 Asistente IA</h2></section>
+
+      <!-- RECORDATORIOS -->
+      <section id="recordatorios" aria-labelledby="titulo-recordatorios"><h2 id="titulo-recordatorios">🕒 Recordatorios</h2></section>
+
+      <!-- COMUNICADOS -->
+      <section id="comunicados" aria-labelledby="titulo-comunicados"><h2 id="titulo-comunicados">📢 Comunicados</h2></section>
+
+      <!-- CONFIGURACIÓN -->
+      <section id="configuracion" aria-labelledby="titulo-configuracion">
+        <h2 id="titulo-configuracion">⚙️ Configuración</h2>
+        <p>Opciones generales del sistema y preferencias del usuario.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- CHAT UI (básico) -->
+  <div class="chat-toggle" id="chat-toggle" role="button" aria-label="Abrir chat IA">💬</div>
+  <div class="chat-window hidden" id="chat-window" aria-hidden="true">
+    <div style="padding:12px; border-bottom:1px solid rgba(3,27,85,0.06); display:flex; justify-content:space-between; align-items:center;">
+      <strong>Asistente IA</strong>
+      <button id="close-chat" aria-label="Cerrar chat">✕</button>
+    </div>
+    <div id="chat-body" style="padding:12px; flex:1; overflow:auto;">
+      <p style="color:var(--muted)">Aquí iría la interfaz del chat (placeholder).</p>
+    </div>
+    <div style="padding:10px; border-top:1px solid rgba(3,27,85,0.06); display:flex; gap:8px;">
+      <input id="chat-input" placeholder="Escribe tu consulta..." style="flex:1; padding:10px; border-radius:10px; border:1px solid rgba(3,27,85,0.06);" />
+      <button id="send-chat" style="background:var(--primary); color:white; padding:8px 12px; border-radius:8px;">Enviar</button>
+    </div>
+  </div>
+
+  <!-- =========================
+       Script (módulo) - CONSERVA FUNCIONES ANTERIORES + NUEVAS
+       ========================= -->
+  <script type="module">
+  // ======================================
+  // 🔹 Importar Firebase (v11 compat) y Firestore collection helpers
+  // ======================================
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+  import {
+    getFirestore, doc, getDoc, collection, getDocs
+  } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  // ======================================
+  // 🔹 Config Firebase (usa el tuyo real o deja así para demo)
+  // ======================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyDIs08ZtL7LrXE_3C9Dvi6JB1iKZiWmBtc",
+    authDomain: "simonlogin-adc88.firebaseapp.com",
+    projectId: "simonlogin-adc88",
+    storageBucket: "simonlogin-adc88.appspot.com",
+    messagingSenderId: "710267399203",
+    appId: "1:710267399203:web:aeb21b42c8828ec1219596",
+    databaseURL: "https://simonlogin-adc88-default-rtdb.firebaseio.com"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const fs = getFirestore(app);
+
+  // ======================================
+  // 🔹 Utilitarios cortos
+  // ======================================
+  const $ = (sel, ctx = document) => (ctx || document).querySelector(sel);
+  const $$ = (sel, ctx = document) => Array.from((ctx || document).querySelectorAll(sel));
+  const setActive = (items, activeItem, cls = "active") =>
+    items.forEach(i => i && i.classList && i.classList.toggle(cls, i === activeItem));
+
+  // Elementos clave
+  const sidebar = $('#sidebar');
+  const mainWrapper = $('#main-wrapper');
+  const hamburger = $('#btn-hamburger');
+  const chatToggle = $('#chat-toggle');
+  const chatWindow = $('#chat-window');
+
+  let currentDirector = {};
+
+  // Keep previous sectionTabs mapping (preserved) but override 'reportes' tab rendering handled inline above
+  const sectionTabs = {
+    inicio: [
+      { id: "tab-pei", label: "📘 PEI, PAT, PCI", content: () => document.getElementById('tab-pei')?.innerHTML || `<p>Gestiona el PEI institucional.</p>` },
+      { id: "tab-manual", label: "📕 Manual del directivo", content: () => document.getElementById('tab-manual')?.innerHTML || `<p>Manual del directivo.</p>` },
+      { id: "tab-asistencia", label: "🧑‍🏫 Control de asistencia", content: () => document.getElementById('tab-asistencia')?.innerHTML || `<p>Control de asistencia.</p>` },
+      { id: "tab-reportes", label: "📈 Reportes generales", content: () => document.getElementById('tab-reportes')?.innerHTML || `<p>Reportes generales.</p>` },
+      { id: "tab-recursos", label: "🗂️ Gestión de recursos", content: () => document.getElementById('tab-recursos')?.innerHTML || `<p>Gestión de recursos.</p>` }
+    ],
+    docentes: [
+      { id: "doc-lista", label: "Lista", content: renderDocListaPlaceholder },
+      { id: "doc-asistencias", label: "Asistencias", content: () => `<p>Registro consolidado de asistencia docente.</p>` },
+      { id: "doc-evaluaciones", label: "Evaluaciones", content: () => `<p>Evaluaciones y retroalimentación IA.</p>` }
+    ],
+    reportes: [
+      { id: "rep-rendimiento", label: "Rendimiento", content: () => `<p>Gráficos de rendimiento por curso y docente.</p>` },
+      { id: "rep-asistencia", label: "Asistencia", content: () => `<p>Asistencia (usa el panel principal para detalles).</p>` },
+      { id: "rep-incidencias", label: "Incidencias", content: () => `<p>Alertas e incidencias registradas.</p>` }
+    ],
+    "planificacion": [
+      { id: "pei", label: "📘 PEI", content: () => `<p>Gestión del PEI institucional.</p>` },
+      { id: "pat", label: "📗 PAT", content: () => `<p>Plan Anual de Trabajo.</p>` },
+      { id: "pci", label: "📕 PCI", content: () => `<p>Plan Curricular Institucional.</p>` }
+    ]
+  };
+
+  // ======================================
+  // 🔹 Función: placeholder lista docentes (ejemplo dinámico)
+  // ======================================
+  function renderDocListaPlaceholder() {
+    const rows = [
+      { id: "D001", name: "Sra. Valdez", subject: "Comunicación", section: "A" },
+      { id: "D002", name: "Sr. Ramírez", subject: "Matemáticas", section: "B" },
+      { id: "D003", name: "Sra. Torres", subject: "Ciencia y Ambiente", section: "C" }
+    ];
+    return `
+      <div style="overflow:auto;">
+        <table style="width:100%; border-collapse:collapse;">
+          <thead>
+            <tr style="text-align:left;">
+              <th style="padding:8px 6px; font-weight:600;">ID</th>
+              <th style="padding:8px 6px; font-weight:600;">Nombre</th>
+              <th style="padding:8px 6px; font-weight:600;">Asignatura</th>
+              <th style="padding:8px 6px; font-weight:600;">Sección</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td style="padding:8px 6px;">${r.id}</td>
+                <td style="padding:8px 6px;">${r.name}</td>
+                <td style="padding:8px 6px;">${r.subject}</td>
+                <td style="padding:8px 6px;">${r.section}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  // ======================================
+  // 🔹 Cargar perfil del director
+  // ======================================
+  async function cargarPerfilDirector() {
+    const dni = localStorage.getItem("usuarioDirector") || "04220960";
+
+    const renderPerfil = (d) => {
+      currentDirector = {
+        nombre: `${d.nombre ?? "Director"} ${d.apellido ?? ""}`.trim(),
+        correo: d.correoNotificacion || d.email || "",
+        telefono: d.telefonoNotificacion || d.celular || "",
+        activo: d.activo ?? true,
+        rol: d.rol || d.tipo_admin || "director"
+      };
+      const bienvenida = $('#bienvenida-text');
+      const nombre = $('#director-nombre');
+      const rol = $('#director-rol');
+      const correo = $('#director-correo');
+      if (bienvenida) bienvenida.textContent = `👨‍💼 Bienvenido, ${currentDirector.nombre}`;
+      if (nombre) nombre.textContent = currentDirector.nombre;
+      if (rol) rol.textContent = currentDirector.rol.toUpperCase();
+      if (correo) correo.textContent = currentDirector.correo;
+    };
+
+    try {
+      const snap = await getDoc(doc(fs, "usuarios/administrativos/directores", dni));
+      if (snap.exists()) {
+        renderPerfil(snap.data());
+        return;
+      }
+      const snap2 = await get(ref(db, `usuarios/administrativo/${dni}`));
+      if (snap2.exists()) {
+        renderPerfil(snap2.val());
+        return;
+      }
+      renderPerfil({ nombre: "Director", activo: true });
+    } catch (err) {
+      console.error("Error cargando perfil:", err);
+      renderPerfil({ nombre: "Director Desconocido" });
+    }
+  }
+
+  // ======================================
+  // 🔹 Helpers de tiempo / estado (tomados y adaptados de tu código docente)
+  // ======================================
+  const TOLERANCIA_MATUTINA = 20;
+  const TOLERANCIA_TARDES = 20;
+
+  function minutosDesdeMedianoche(horaStr) {
+    if (!horaStr) return null;
+    try {
+      const p = horaStr.split(":").map(x=>parseInt(x,10));
+      if (!p.length) return null;
+      return (p[0]||0)*60 + (p[1]||0);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function gradoStringToNumero(gradoStr) {
+    // "primero" -> 1, etc.
+    const map = { 'primero':1,'segundo':2,'tercero':3,'cuarto':4,'quinto':5,'sexto':6 };
+    if (!gradoStr) return null;
+    const s = String(gradoStr).toLowerCase();
+    return map[s] || parseInt(s,10) || null;
+  }
+
+  function gradoNumeroToString(n) {
+    const map = {1:'primero',2:'segundo',3:'tercero',4:'cuarto',5:'quinto',6:'sexto'};
+    return map[n] || String(n);
+  }
+
+  function turnoPorGradoNumero(n) {
+    // Por tu indicación: 1,3,5 => mañana ; 2,4,6 => tarde
+    if (!n) return 'manana';
+    return [1,3,5].includes(n) ? 'manana' : 'tarde';
+  }
+
+  function determinarEstadoPorHora(horaRegistro, estudianteHorario, tipoUsuario = 'estudiante') {
+    if (!horaRegistro) return 'FALTA';
+    const minutosRegistro = minutosDesdeMedianoche(horaRegistro);
+    if (minutosRegistro === null) return 'FALTA';
+
+    // preferir horario propio si viene (entrada)
+    let entradaStr = estudianteHorario?.entrada || null;
+
+    if (!entradaStr) {
+      // fallback por tipoUsuario
+      if (tipoUsuario === 'profesores') {
+        // asunción: entrada profesores 07:30 (puedes ajustarlo)
+        entradaStr = '07:30';
+      } else if (tipoUsuario === 'administrativos') {
+        entradaStr = '08:00';
+      } else {
+        // estudiantes: use default por turno (mañana 07:30, tarde 12:45)
+        // The caller can decide based on grade
+        entradaStr = '07:30';
+      }
+    }
+    const minutosEntrada = minutosDesdeMedianoche(entradaStr) || 0;
+    const tolerancia = (String(tipoUsuario || '').toLowerCase().includes('tarde') ? TOLERANCIA_TARDES : TOLERANCIA_MATUTINA);
+    if (minutosRegistro <= minutosEntrada + tolerancia) return 'PUNTUAL';
+    return 'TARDE';
+  }
+
+  function normalizarEstadoRegistro(r, alumno, tipoUsuarioForHeuristics) {
+    let estado = (r.estado || '').toString().toUpperCase();
+    if (!estado || estado === 'PRESENTE' || estado === 'ASISTIO' || estado === 'ASISTIÓ') {
+      estado = determinarEstadoPorHora(r.hora, alumno?.horario || {}, tipoUsuarioForHeuristics);
+    } else {
+      if (['ASISTIÓ','ASISTIO','PRESENTE','PUNTUAL'].includes(estado)) estado = 'PUNTUAL';
+      if (['FALTÓ','FALTO','FALTA'].includes(estado)) estado = 'FALTA';
+      if (estado === 'TARDE') estado = 'TARDE';
+    }
+    return estado;
+  }
+
+  // ======================================
+  // 🔹 Funciones para obtener registros desde Firestore según la estructura que me diste
+  // ======================================
+  async function obtenerRegistrosEstudiantesPorFecha(fecha, gradoStr, seccion) {
+    // gradoStr: 'primero' or 'all'
+    // seccion: 'A'/'B'/'all'
+    const resultado = []; // cada item: { dni, nombre, apellido, registros: [ {hora,estado,tipo_evento,observado,registrado_por,fecha} ], grado, seccion }
+    try {
+      const grados = gradoStr === 'all' ? ['primero','segundo','tercero','cuarto','quinto','sexto'] : [gradoStr];
+      const secciones = (seccion === 'all') ? ['A','B'] : [seccion];
+
+      for (const g of grados) {
+        for (const s of secciones) {
+          // path: asistencias/{fecha}/estudiantes/{grado}/{seccion}
+          try {
+            const colRef = collection(fs, 'asistencias', fecha, 'estudiantes', g, s);
+            const snap = await getDocs(colRef);
+            snap.forEach(docSnap => {
+              const data = docSnap.data();
+              const dni = docSnap.id;
+              resultado.push({
+                dni,
+                nombre: data.nombre || '',
+                apellido: data.apellido || '',
+                registros: data.registros || [],
+                grado: g,
+                seccion: s
+              });
+            });
+          } catch (e) {
+            // si la ruta no existe no forzamos error
+            console.debug('ruta no encontrada o vacía:', fecha, g, s);
+          }
+        }
+      }
+    } catch (err) {
+      console.error('Error leyendo asistencias estudiantes', err);
+    }
+    return resultado;
+  }
+
+  async function obtenerRegistrosProfesoresPorFecha(fecha) {
+    const resultado = []; // { dni, nombre, apellido, registros: [] }
+    try {
+      const colRef = collection(fs, 'asistencias', fecha, 'profesores');
+      const snap = await getDocs(colRef);
+      snap.forEach(docSnap => {
+        const data = docSnap.data();
+        const dni = docSnap.id;
+        resultado.push({
+          dni,
+          nombre: data.nombre || '',
+          apellido: data.apellido || '',
+          registros: data.registros || [],
+          ruta: data.ruta || ''
+        });
+      });
+    } catch (err) {
+      console.error('Error leyendo asistencias profesores', err);
+    }
+    return resultado;
+  }
+
+  async function obtenerRegistrosAdministrativosPorFecha(fecha) {
+    const resultado = [];
+    try {
+      const colRef = collection(fs, 'asistencias', fecha, 'administrativos_otros_administrativos');
+      const snap = await getDocs(colRef);
+      snap.forEach(docSnap => {
+        const data = docSnap.data();
+        const dni = docSnap.id;
+        resultado.push({
+          dni,
+          nombre: data.nombre || '',
+          apellido: data.apellido || '',
+          registros: data.registros || [],
+          ruta: data.ruta || '',
+          subTipo: data.subTipo || ''
+        });
+      });
+    } catch (err) {
+      console.error('Error leyendo asistencias administrativos', err);
+    }
+    return resultado;
+  }
+
+  // ======================================
+  // 🔹 Función principal: cargar asistencias para Director según filtros
+  // ======================================
+  async function cargarAsistenciasDirector() {
+    // leer controles
+    const tipo = $('#directorTipoUsuario').value; // estudiantes | profesores | administrativos | todos
+    const viewMode = $('#directorViewMode').value;
+    const filtroTexto = ($('#directorSearch').value || '').trim().toLowerCase();
+    const turnoSel = $('#directorTurno').value; // all | manana | tarde
+    const gradoSel = $('#directorGrado').value; // 'primero' or 'all'
+    const seccionSel = $('#directorSeccion').value; // 'A'|'B'|'all'
+
+    // fechas
+    let fechas = [];
+    if (viewMode === 'day') {
+      const f = $('#directorFechaDia').value;
+      if (!f) return mostrarToast('Seleccione la fecha');
+      fechas = [f];
+    } else if (viewMode === 'range') {
+      const inicio = $('#directorFechaInicio').value;
+      const fin = $('#directorFechaFin').value;
+      if (!inicio || !fin) return mostrarToast('Seleccione rango desde/hasta');
+      for (const d of fechasEntre(inicio, fin)) fechas.push(d.toISOString().split('T')[0]);
+    } else if (viewMode === 'month') {
+      const m = $('#directorMes').value;
+      if (!m) return mostrarToast('Seleccione mes');
+      const [year, month] = m.split('-');
+      const dias = new Date(year, month, 0).getDate();
+      for (let d=1; d<=dias; d++) {
+        const dd = `${year}-${String(month).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+        fechas.push(dd);
+      }
+    }
+
+    // coleccionar filas
+    const filas = [];
+    let contador = 1;
+    // métricas
+    let total = 0, puntuales = 0, tardes = 0, faltas = 0;
+
+    // For performance, we'll loop per fecha and per tipo requested
+    for (const fecha of fechas) {
+      // estudiantes
+      if (tipo === 'estudiantes' || tipo === 'todos') {
+        // si director seleccionó un grado específico o all
+        const gradosQueridos = gradoSel || 'all';
+        const estudiantes = await obtenerRegistrosEstudiantesPorFecha(fecha, gradosQueridos, seccionSel);
+        // recorrer cada estudiante y sus registros en esa fecha
+        for (const st of estudiantes) {
+          // infer turno por grado
+          const gnum = gradoStringToNumero(st.grado) || gradoStringToNumero(gradoSel) || null;
+          const turnoEst = (gnum) ? turnoPorGradoNumero(gnum) : 'manana';
+
+          // si filtro por turno y no coincide -> saltar
+          if (turnoSel !== 'all' && turnoSel !== turnoEst) continue;
+
+          // si filtro por grado específico
+          if (gradoSel !== 'all' && st.grado !== gradoSel) continue;
+          // if seccion filter
+          if (seccionSel !== 'all' && st.seccion !== seccionSel) continue;
+
+          // si no hay registros -> marcar falta
+          if (!Array.isArray(st.registros) || st.registros.length === 0) {
+            // fila falta
+            filas.push({
+              nro: contador++,
+              dni: st.dni,
+              apellido: st.apellido || '',
+              nombre: st.nombre || '',
+              tipoUsuario: 'Estudiante',
+              grado: st.grado,
+              seccion: st.seccion,
+              fecha,
+              hora: '-',
+              tipo_evento: '-',
+              estado: 'FALTA',
+              registrado_por: '-',
+              observacion: ''
+            });
+            total++; faltas++;
+            continue;
+          }
+
+          // si tiene registros, recorrerlos (puede tener varios)
+          for (const r of st.registros) {
+            const estado = normalizarEstadoRegistro(r, st, 'estudiante');
+            const hora = r.hora || '-';
+            filas.push({
+              nro: contador++,
+              dni: st.dni,
+              apellido: st.apellido || '',
+              nombre: st.nombre || '',
+              tipoUsuario: 'Estudiante',
+              grado: st.grado,
+              seccion: st.seccion,
+              fecha,
+              hora,
+              tipo_evento: r.tipo_evento || '-',
+              estado,
+              registrado_por: r.registrado_por || '',
+              observacion: r.observacion || ''
+            });
+            total++;
+            if (estado === 'PUNTUAL') puntuales++;
+            else if (estado === 'TARDE') tardes++;
+            else if (estado === 'FALTA') faltas++;
+          }
+        }
+      }
+
+      // profesores
+      if (tipo === 'profesores' || tipo === 'todos') {
+        const profesores = await obtenerRegistrosProfesoresPorFecha(fecha);
+        for (const p of profesores) {
+          // if search or filters don't apply, continue
+          // profesores no tienen grado / seccion relevantes
+          // apply search
+          if (filtroTexto && !(`${p.dni}`.toLowerCase().includes(filtroTexto) || (p.nombre||'').toLowerCase().includes(filtroTexto) || (p.apellido||'').toLowerCase().includes(filtroTexto))) {
+            // but if tipo=all we still might want to include others; skip if search set
+            // continue to next prof
+          }
+          if (!Array.isArray(p.registros) || p.registros.length === 0) {
+            filas.push({
+              nro: contador++,
+              dni: p.dni,
+              apellido: p.apellido || '',
+              nombre: p.nombre || '',
+              tipoUsuario: 'Docente',
+              grado: '-',
+              seccion: '-',
+              fecha,
+              hora: '-',
+              tipo_evento: '-',
+              estado: 'FALTA',
+              registrado_por: '-',
+              observacion: ''
+            });
+            total++; faltas++;
+            continue;
+          }
+          for (const r of p.registros) {
+            const estado = normalizarEstadoRegistro(r, {}, 'profesores');
+            filas.push({
+              nro: contador++,
+              dni: p.dni,
+              apellido: p.apellido || '',
+              nombre: p.nombre || '',
+              tipoUsuario: 'Docente',
+              grado: '-',
+              seccion: '-',
+              fecha,
+              hora: r.hora || '-',
+              tipo_evento: r.tipo_evento || '-',
+              estado,
+              registrado_por: r.registrado_por || '',
+              observacion: r.observacion || ''
+            });
+            total++;
+            if (estado === 'PUNTUAL') puntuales++;
+            else if (estado === 'TARDE') tardes++;
+            else if (estado === 'FALTA') faltas++;
+          }
+        }
+      }
+
+      // administrativos
+      if (tipo === 'administrativos' || tipo === 'todos') {
+        const admins = await obtenerRegistrosAdministrativosPorFecha(fecha);
+        for (const a of admins) {
+          if (!Array.isArray(a.registros) || a.registros.length === 0) {
+            filas.push({
+              nro: contador++,
+              dni: a.dni,
+              apellido: a.apellido || '',
+              nombre: a.nombre || '',
+              tipoUsuario: 'Administrativo',
+              grado: '-',
+              seccion: '-',
+              fecha,
+              hora: '-',
+              tipo_evento: '-',
+              estado: 'FALTA',
+              registrado_por: '-',
+              observacion: ''
+            });
+            total++; faltas++;
+            continue;
+          }
+          for (const r of a.registros) {
+            const estado = normalizarEstadoRegistro(r, {}, 'administrativos');
+            filas.push({
+              nro: contador++,
+              dni: a.dni,
+              apellido: a.apellido || '',
+              nombre: a.nombre || '',
+              tipoUsuario: 'Administrativo',
+              grado: '-',
+              seccion: '-',
+              fecha,
+              hora: r.hora || '-',
+              tipo_evento: r.tipo_evento || '-',
+              estado,
+              registrado_por: r.registrado_por || '',
+              observacion: r.observacion || ''
+            });
+            total++;
+            if (estado === 'PUNTUAL') puntuales++;
+            else if (estado === 'TARDE') tardes++;
+            else if (estado === 'FALTA') faltas++;
+          }
+        }
+      }
+    } // end for each fecha
+
+    // APPLY search / filters on filas array (text search + turno filter already applied for students earlier)
+    const filtroTextoLC = filtroTexto;
+    const filasFiltradas = filas.filter(row => {
+      if (filtroTextoLC) {
+        const hay = String(row.dni || '').toLowerCase().includes(filtroTextoLC) ||
+                    (row.nombre||'').toLowerCase().includes(filtroTextoLC) ||
+                    (row.apellido||'').toLowerCase().includes(filtroTextoLC);
+        if (!hay) return false;
+      }
+      // if director selected a specific turno already filtered for students, others don't have turno
+      // no additional filter needed here
+      return true;
+    });
+
+    // Render tabla
+    const tbody = $('#directorCuerpo');
+    tbody.innerHTML = '';
+    filasFiltradas.forEach(r => {
+      const tr = document.createElement('tr');
+      // color coding by estado
+      let clase = '';
+      if (r.estado === 'PUNTUAL') clase = 'puntual';
+      else if (r.estado === 'TARDE') clase = 'tarde';
+      else if (r.estado === 'FALTA' || r.estado === 'EXTEMPORANEO') clase = 'falta';
+      tr.className = clase;
+      tr.innerHTML = `
+        <td>${r.nro}</td>
+        <td>${r.dni}</td>
+        <td>${r.apellido}</td>
+        <td>${r.nombre}</td>
+        <td>${r.tipoUsuario}</td>
+        <td>${r.grado}</td>
+        <td>${r.seccion}</td>
+        <td>${r.fecha}</td>
+        <td>${r.hora}</td>
+        <td>${r.tipo_evento}</td>
+        <td>${r.estado}</td>
+        <td>${r.registrado_por}</td>
+        <td>${r.observacion || ''}</td>
+      `;
+      // dblclick to show details
+      tr.addEventListener('dblclick', () => {
+        abrirModal(`
+          <div>
+            <strong>${safe(r.nombre)} ${safe(r.apellido)}</strong><br/>
+            DNI: ${safe(r.dni)}<br/>
+            Fecha: ${safe(r.fecha)} - Hora: ${safe(r.hora)}<br/>
+            Tipo Usuario: ${safe(r.tipoUsuario)}<br/>
+            Tipo Evento: ${safe(r.tipo_evento)}<br/>
+            Estado: ${safe(r.estado)}<br/>
+            Registrado por: ${safe(r.registrado_por)}<br/>
+            Observación: ${safe(r.observacion)}
+          </div>
+        `);
+      });
+      tbody.appendChild(tr);
+    });
+
+    // Update metrics visually (use filtered rows summary)
+    document.getElementById('dir-total').textContent = filasFiltradas.length;
+    // compute counts for filtered set
+    const punt = filasFiltradas.filter(x => x.estado === 'PUNTUAL').length;
+    const tard = filasFiltradas.filter(x => x.estado === 'TARDE').length;
+    const falt = filasFiltradas.filter(x => x.estado === 'FALTA' || x.estado === 'EXTEMPORANEO').length;
+    document.getElementById('dir-puntuales').textContent = punt;
+    document.getElementById('dir-tarde').textContent = tard;
+    document.getElementById('dir-faltas').textContent = falt;
+
+    // update charts
+    actualizarGraficosDirector(punt, tard, falt, filasFiltradas);
+
+    // page info
+    document.getElementById('dirPageInfo').textContent = `Registros: ${filasFiltradas.length}`;
+    mostrarToast('Consulta finalizada');
+  }
+
+  // ======================================
+  // 🔹 Graficar (Chart.js)
+  // ======================================
+  let dirPie = null, dirBar = null;
+  function actualizarGraficosDirector(p, t, f, filas) {
+    const ctxPie = document.getElementById('dirPieChart').getContext('2d');
+    if (dirPie) dirPie.destroy();
+    dirPie = new Chart(ctxPie, {
+      type: 'pie',
+      data: {
+        labels: ['Puntuales','Tarde','Faltas/Ext.'],
+        datasets: [{ data: [p,t,f], backgroundColor: ['#16a34a','#f59e0b','#ef4444'] }]
+      },
+      options: { responsive:true, plugins: { legend:{ position:'bottom' } } }
+    });
+
+    // barras por tipoUsuario (conteo)
+    const tipos = ['Estudiante','Docente','Administrativo'];
+    const counts = tipos.map(tp => filas.filter(r => r.tipoUsuario === tp).length);
+    const ctxBar = document.getElementById('dirBarChart').getContext('2d');
+    if (dirBar) dirBar.destroy();
+    dirBar = new Chart(ctxBar, {
+      type: 'bar',
+      data: {
+        labels: tipos,
+        datasets: [{ label: 'Registros', data: counts }]
+      },
+      options: { responsive:true, plugins:{ legend:{ display:false } } }
+    });
+  }
+
+  // ======================================
+  // 🔹 Exportar Excel (ExcelJS) - con estilo coloreado
+  // ======================================
+  async function exportarExcelDirector() {
+    const tbody = document.getElementById('directorCuerpo');
+    if (!tbody || !tbody.children.length) return mostrarToast('No hay datos para exportar');
+
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Asistencias');
+
+    ws.columns = [
+      { header: '#', key: 'n', width: 6 },
+      { header: 'DNI', key: 'dni', width: 14 },
+      { header: 'Apellidos', key: 'apellido', width: 28 },
+      { header: 'Nombres', key: 'nombre', width: 28 },
+      { header: 'Tipo Usuario', key: 'tipo', width: 16 },
+      { header: 'Grado', key: 'grado', width: 10 },
+      { header: 'Sección', key: 'seccion', width: 8 },
+      { header: 'Fecha', key: 'fecha', width: 12 },
+      { header: 'Hora', key: 'hora', width: 10 },
+      { header: 'Evento', key: 'evento', width: 12 },
+      { header: 'Estado', key: 'estado', width: 12 },
+      { header: 'Registrado por', key: 'registrado', width: 16 },
+      { header: 'Observación', key: 'obs', width: 30 }
+    ];
+
+    // encabezado estilo
+    ws.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
+    ws.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0B3A66" } };
+
+    Array.from(tbody.children).forEach(tr => {
+      const cols = Array.from(tr.querySelectorAll('td')).map(td => td.innerText);
+      const row = ws.addRow({
+        n: cols[0], dni: cols[1], apellido: cols[2], nombre: cols[3], tipo: cols[4],
+        grado: cols[5], seccion: cols[6], fecha: cols[7], hora: cols[8], evento: cols[9],
+        estado: cols[10], registrado: cols[11], obs: cols[12]
+      });
+      const estado = (cols[10]||'').toUpperCase();
+      if (estado.includes('PUNTUAL')) {
+        row.getCell('estado').fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF16A34A' } };
+      } else if (estado.includes('TARDE')) {
+        row.getCell('estado').fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFF59E0B' } };
+      } else if (estado.includes('FALTA') || estado.includes('EXTEMPORANEO')) {
+        row.getCell('estado').fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFEF4444' } };
+      }
+    });
+
+    // hoja resumen
+    const wsSum = wb.addWorksheet('Resumen');
+    wsSum.addRow(['Métrica','Valor']);
+    wsSum.addRow(['Total', document.getElementById('dir-total').textContent]);
+    wsSum.addRow(['Puntuales', document.getElementById('dir-puntuales').textContent]);
+    wsSum.addRow(['Tarde', document.getElementById('dir-tarde').textContent]);
+    wsSum.addRow(['Faltas', document.getElementById('dir-faltas').textContent]);
+
+    // export
+    const btn = $('#directorExportExcel');
+    btn.disabled = true; btn.textContent = 'Generando...';
+    try {
+      const buf = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      saveAs(blob, `asistencias_director_${new Date().toISOString().split('T')[0]}.xlsx`);
+      mostrarToast('Excel generado ✅');
+    } catch (e) {
+      console.error('Error exportando Excel', e);
+      mostrarToast('Error generando Excel (revisa consola).');
+    } finally {
+      btn.disabled = false; btn.textContent = '📤 Exportar Excel';
+    }
+  }
+
+  // ======================================
+  // 🔹 Exportar PDF (impresión) — abre una ventana imprimible
+  // ======================================
+  function exportarPDFDirector() {
+    const tablaHtml = document.getElementById('directorTabla').outerHTML;
+    const titulo = `<h2>Reporte de Asistencias - ${new Date().toLocaleString()}</h2>`;
+    const ventana = window.open('', '_blank', 'width=900,height=700');
+    ventana.document.write(`
+      <html><head><title>Reporte Asistencias</title>
+        <style>
+          body{ font-family: Arial, sans-serif; padding:12px; }
+          table{ width:100%; border-collapse:collapse; }
+          th,td{ border:1px solid #ddd; padding:6px; font-size:12px; }
+          th{ background:#0b3a66; color:#fff; }
+        </style>
+      </head><body>
+        ${titulo}
+        ${tablaHtml}
+      </body></html>
+    `);
+    ventana.document.close();
+    ventana.focus();
+    // darle un pequeño delay para permitir render
+    setTimeout(() => { ventana.print(); }, 600);
+  }
+
+  // ======================================
+  // 🔹 Helpers UI: toast, modal, fechasEntre (copiados y adaptados)
+  // ======================================
+  function mostrarToast(msg, timeout = 3000) {
+    try {
+      let toast = document.getElementById('toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toast';
+        toast.style.position = 'fixed';
+        toast.style.right = '18px';
+        toast.style.bottom = '18px';
+        toast.style.zIndex = 2000;
+        document.body.appendChild(toast);
+      }
+      const content = document.getElementById('toastContent') || (() => {
+        const c = document.createElement('div'); c.id='toastContent';
+        c.className='tarjeta'; c.style.padding='10px 14px'; c.style.borderRadius='10px';
+        c.style.boxShadow='0 6px 18px rgba(0,0,0,0.12)'; c.style.background='#fff';
+        toast.appendChild(c); return c;
+      })();
+      content.textContent = msg;
+      toast.style.display = 'block';
+      toast.style.opacity = '1';
+      setTimeout(()=> {
+        toast.style.opacity = '0';
+        setTimeout(()=> toast.style.display = 'none', 400);
+      }, timeout);
+    } catch (e) {
+      alert(msg);
+    }
+  }
+
+  // Modal detalle (usa modal existente en otras pantallas — si no existe, crea uno)
+  function abrirModal(html) {
+    let modal = document.getElementById('modalDetalle');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'modalDetalle';
+      modal.className = 'modal';
+      modal.innerHTML = `<div class="modal-content tarjeta"><h4 id="modalTitulo">Detalle</h4><div id="modalBody"></div><div style="text-align:right;margin-top:12px;"><button class="btn" onclick="cerrarModal()">Cerrar</button></div></div>`;
+      document.body.appendChild(modal);
+    }
+    const body = modal.querySelector('#modalBody');
+    body.innerHTML = html || '<div>No hay detalles</div>';
+    modal.style.display = 'block';
+    modal.classList.remove('controls-hidden');
+  }
+  window.cerrarModal = function() {
+    const m = document.getElementById('modalDetalle');
+    if (m) { m.style.display='none'; m.classList.add('controls-hidden'); }
+  };
+
+  function* fechasEntre(startDate, endDate) {
+    const cur = new Date(startDate);
+    const end = new Date(endDate);
+    cur.setHours(0,0,0,0);
+    end.setHours(0,0,0,0);
+    while (cur <= end) {
+      yield new Date(cur);
+      cur.setDate(cur.getDate() + 1);
+    }
+  }
+
+  function safe(str) { return String(str || ''); }
+
+  // ======================================
+  // 🔹 Events, delegation, tabs and UI initialization (preserve previous behavior)
+  // ======================================
+  function renderTabsForSection(sectionId) {
+    const section = document.getElementById(sectionId);
+    if (!section) return;
+    const titleText = section.querySelector('h2')?.textContent || '';
+    const tabs = sectionTabs[sectionId];
+    if (!tabs) return;
+    // render similar to prior code (kept)
+    const buttonsHTML = tabs.map((t, i) => `<button class="tab-btn ${i===0?'active':''}" data-target="${t.id}">${t.label}</button>`).join('');
+    const panelsHTML = tabs.map((t, i) => `<div class="tab-content ${i===0?'active':''}" id="${t.id}">${(typeof t.content === 'function') ? t.content() : (t.content || '')}</div>`).join('');
+    section.innerHTML = `<h2>${titleText}</h2><div class="subtabs" role="tablist" aria-label="${titleText}"><div class="tab-buttons">${buttonsHTML}</div><div class="tab-panels">${panelsHTML}</div></div>`;
+  }
+
+  function initNavigation() {
+    const links = $$('a[data-section]', sidebar);
+    sidebar.addEventListener('click', (e) => {
+      const link = e.target.closest('a[data-section]');
+      if (!link) return;
+      e.preventDefault();
+      const sectionKey = link.dataset.section;
+      if (sectionKey === 'logout' || link.id === 'btn-logout') {
+        localStorage.removeItem('usuarioDirector');
+        window.location.href = 'simonclass_login_estudiantes.html';
+        return;
+      }
+      setActive(links, link);
+      const allSections = $$('main section');
+      const targetSection = document.getElementById(sectionKey);
+      setActive(allSections, targetSection);
+
+      // if user clicks reportes -> focus the reportes tab in the main inicio area (we placed interface in inicio/tab-reportes)
+      if (sectionKey === 'reportes') {
+        // show Inicio and then activate reportes tab inside it
+        const inicioSection = document.getElementById('inicio');
+        if (inicioSection) {
+          setActive($$('.tab-btn', inicioSection), inicioSection.querySelector('[data-target="tab-reportes"]'));
+          setActive($$('.tab-content', inicioSection), inicioSection.querySelector('#tab-reportes'));
+          // focus first control
+          setTimeout(()=> { const el = document.getElementById('directorFechaDia'); if(el) el.focus(); }, 120);
+        }
+      } else {
+        // render tabs for targetSection if needed
+        renderTabsForSection(sectionKey);
+      }
+
+      if (sidebar.classList.contains('open') && window.innerWidth <= 900) sidebar.classList.remove('open');
+      setTimeout(()=> {
+        const firstTab = targetSection?.querySelector('.tab-btn');
+        if (firstTab) firstTab.focus();
+      }, 100);
+    });
+  }
+
+  function initTabsDelegation() {
+    document.body.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+      const container = btn.closest('.subtabs');
+      if (!container) return;
+      const buttons = $$('.tab-btn', container);
+      const contents = $$('.tab-content', container);
+      const target = container.querySelector('#' + btn.dataset.target);
+      setActive(buttons, btn);
+      setActive(contents, target);
+      buttons.forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      contents.forEach(c => {
+        if (c === target) c.removeAttribute('aria-hidden'); else c.setAttribute('aria-hidden', 'true');
+      });
+    });
+
+    document.body.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const focused = document.activeElement;
+        if (focused && focused.classList && focused.classList.contains('tab-btn')) {
+          focused.click(); e.preventDefault();
+        }
+      }
+      if (e.key === 'Escape') {
+        if (!chatWindow.classList.contains('hidden')) toggleChat(false);
+      }
+    });
+  }
+
+  function initUIControls() {
+    hamburger.addEventListener('click', () => sidebar.classList.toggle('open'));
+    chatToggle.addEventListener('click', () => toggleChat());
+    $('#close-chat').addEventListener('click', () => toggleChat(false));
+    $('#send-chat').addEventListener('click', () => {
+      const input = $('#chat-input'); if (!input) return; const v = input.value.trim(); if (!v) return;
+      const body = $('#chat-body'); const p = document.createElement('p'); p.textContent = `Tú: ${v}`; body.appendChild(p);
+      input.value=''; body.scrollTop = body.scrollHeight;
+    });
+
+    // delegations for inicio small-actions
+    document.body.addEventListener('click', (e) => {
+      const actionBtn = e.target.closest('[data-action]');
+      if (!actionBtn) return;
+      const action = actionBtn.dataset.action;
+      if (action === 'abrir-pei') alert('Abrir PEI - implementar acción real aquí');
+      else if (action === 'subir-pei') alert('Subir PEI - implementar uploader aquí');
+    });
+
+    // director filters interactions
+    $('#directorViewMode').addEventListener('change', onDirectorViewModeChange);
+    $('#directorConsultar').addEventListener('click', cargarAsistenciasDirector);
+    $('#directorExportExcel').addEventListener('click', exportarExcelDirector);
+    $('#directorExportPDF').addEventListener('click', exportarPDFDirector);
+    $('#directorClearTable').addEventListener('click', () => { $('#directorCuerpo').innerHTML = ''; mostrarToast('Tabla limpiada'); });
+    $('#btnFiltroReset').addEventListener('click', () => {
+      $('#directorTipoUsuario').value='estudiantes';
+      $('#directorViewMode').value='day'; onDirectorViewModeChange();
+      const hoy = new Date().toISOString().split('T')[0];
+      $('#directorFechaDia').value = hoy; $('#directorFechaInicio').value=''; $('#directorFechaFin').value=''; $('#directorMes').value='';
+      $('#directorTurno').value='all'; $('#directorGrado').value='all'; $('#directorSeccion').value='all';
+      $('#directorSearch').value='';
+      mostrarToast('Filtros reseteados');
+    });
+    // prefill date day
+    (function prefillDirectorDates(){
+      const hoy = new Date().toISOString().split('T')[0];
+      if ($('#directorFechaDia') && !$('#directorFechaDia').value) $('#directorFechaDia').value = hoy;
+      if ($('#directorMes') && !$('#directorMes').value) {
+        const d = new Date(); const mm = String(d.getMonth()+1).padStart(2,'0'); $('#directorMes').value = `${d.getFullYear()}-${mm}`;
+      }
+    })();
+  }
+
+  function onDirectorViewModeChange() {
+    const mode = $('#directorViewMode').value;
+    $('#dir-group-day').classList.toggle('controls-hidden', mode !== 'day');
+    $('#dir-group-range').classList.toggle('controls-hidden', mode !== 'range');
+    $('#dir-group-month').classList.toggle('controls-hidden', mode !== 'month');
+  }
+
+  function toggleChat(force) {
+    const open = typeof force === 'boolean' ? force : chatWindow.classList.contains('hidden');
+    if (open) {
+      chatWindow.classList.remove('hidden');
+      chatWindow.setAttribute('aria-hidden', 'false');
+    } else {
+      chatWindow.classList.add('hidden');
+      chatWindow.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  // ======================================
+  // 🔹 Inicializar todo
+  // ======================================
+  window.addEventListener('DOMContentLoaded', async () => {
+    await cargarPerfilDirector();
+    initNavigation();
+    initTabsDelegation();
+    initUIControls();
+
+    // ensure inicio tabs initial state
+    const inicio = document.getElementById('inicio');
+    if (inicio) {
+      const firstTabBtn = inicio.querySelector('.tab-btn');
+      const firstTabPanel = inicio.querySelector('.tab-content');
+      if (firstTabBtn && firstTabPanel) {
+        setActive($$('.tab-btn', inicio), firstTabBtn);
+        setActive($$('.tab-content', inicio), firstTabPanel);
+        $$('.tab-btn', inicio).forEach(b => b.setAttribute('aria-selected', b === firstTabBtn ? 'true' : 'false'));
+        $$('.tab-content', inicio).forEach(p => { if (p === firstTabPanel) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden','true'); });
+      }
+    }
+  });
+
+  // ======================================
+  // 🔹 Exponer utilidades para debug (opcional)
+  // window.__SIMON = { cargarAsistenciasDirector, exportarExcelDirector, renderTabsForSection };
+  // ======================================
+  </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simon Class - I.E. 31508 Simón Bolívar</title>
+
+  <!-- =====================
+       Estilos principales
+  ====================== -->
+  <link rel="stylesheet" href="../css/index.css" />
+  <link rel="stylesheet" href="../css/simonclass.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Favicon -->
+  <link rel="icon" href="../assets/images/logo.png" type="image/png" />
+</head>
+
+<body>
+  <div class="wrapper">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/logo.png" alt="Logo del colegio" />
+      </div>
+
+      <nav>
+        <ul>
+          <li><a href="../index.html">Inicio</a></li>
+          <li><a href="colegio.html">El Colegio</a></li>
+          <li><a href="noticias.html">Noticias</a></li>
+          <li><a href="aula.html">Aula Virtual</a></li>
+          <li><a href="juegos.html">Juegos</a></li>
+          <li><a href="servicios.html">Servicios</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        &copy; 2025 I.E. 31508 Simón Bolívar
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <div class="main-content">
+
+      <header class="header-simon">
+        <img src="../assets/images/logo1.png" alt="Logo institucional" class="logo-izquierda">
+        <h1>Simon Class</h1>
+        <img src="../assets/images/insignia1.png" alt="Insignia" class="insignia-derecha">
+      </header>
+
+      <main class="contenido-simon">
+        <section class="bienvenida">
+          <h2>Bienvenido a <strong>Simon Class</strong></h2>
+          <p>Selecciona tu tipo de usuario para continuar.</p>
+        </section>
+
+        <section class="opciones-usuario">
+          <a href="simonclass_login_estudiantes.html" class="btn-usuario">
+            <img src="../assets/images/escuela/estudiantes.png" alt="Estudiantes" class="img-usuario">
+            <span>Estudiantes</span>
+          </a>
+
+          <a href="simonclass_login_docentes.html" class="btn-usuario">
+            <img src="../assets/images/escuela/profesores.png" alt="Profesores" class="img-usuario">
+            <span>Profesores</span>
+          </a>
+        </section>
+      </main>
+
+      <footer class="footer-global">
+        <p>&copy; 2025 I.E. 31508 Simón Bolívar</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- =====================
+       Scripts principales
+  ====================== -->
+  <script type="module" src="../js/core/firebase-config.js"></script>
+  <script type="module" src="../js/core/utils.js"></script>
+  <script type="module" src="../js/services/ai-service.js"></script>
+</body>
+</html>

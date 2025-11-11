@@ -1,0 +1,253 @@
+/* Fuente principal */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: #f1f8ff;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+}
+
+/* Botón hamburguesa (solo en móviles) */
+.hamburguesa {
+  display: none;
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  background-color: #004080;
+  color: #fff;
+  font-size: 1.4rem;
+  padding: 10px 16px;
+  z-index: 1000;
+  border-radius: 8px;
+}
+
+.hamburguesa:hover {
+  background-color: #002c5a;
+}
+
+@media (max-width: 768px) {
+  .hamburguesa {
+    display: block;
+  }
+}
+
+/* Menú lateral */
+.sidebar {
+  width: 220px;
+  background-color: #004080;
+  color: #fff;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 999;
+  transition: transform 0.3s ease;
+}
+
+.sidebar .logo {
+  font-size: 1.6rem;
+  font-weight: bold;
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.sidebar .logo span {
+  color: #ff5050;
+}
+
+.sidebar .nav {
+  list-style: none;
+  padding: 0;
+  width: 100%;
+}
+
+.sidebar .nav li {
+  width: 100%;
+  margin: 10px 0;
+}
+
+.sidebar .nav a {
+  color: #fff;
+  text-decoration: none;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+  transition: background-color 0.3s;
+}
+
+.sidebar .nav a:hover {
+  background-color: #0055aa;
+  border-left: 4px solid #ff5050;
+}
+
+/* Sidebar oculto en móviles */
+@media (max-width: 768px) {
+  .sidebar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    transform: translateX(-100%);
+  }
+
+  .sidebar.active {
+    transform: translateX(0);
+  }
+}
+
+/* Área principal */
+.main-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow-y: auto;
+}
+
+/* Encabezado */
+.header {
+  background-color: white;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ddd;
+}
+
+.bienvenida {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #004080;
+}
+
+.perfil button {
+  font-size: 1.1rem;
+  background: none;
+}
+
+/* Contenido principal */
+.dashboard {
+  padding: 30px;
+}
+
+/* Tarjetas */
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.tarjeta {
+  background: white;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.tarjeta:hover {
+  transform: scale(1.03);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+}
+
+.tarjeta h3 {
+  margin: 0 0 10px;
+  color: #004080;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tarjeta p {
+  font-size: 0.95rem;
+  color: #333;
+}
+
+.tarjeta button {
+  padding: 10px;
+  background-color: #0072cc;
+  color: white;
+  font-size: 0.95rem;
+  margin-top: 10px;
+  transition: background-color 0.3s;
+}
+
+.tarjeta button:hover {
+  background-color: #005fa3;
+}
+
+.tarjeta.grande {
+  grid-column: span 2;
+}
+
+/* Enlaces útiles */
+.enlaces {
+  background: transparent;
+}
+
+.enlaces h3 {
+  margin-bottom: 15px;
+  color: #004080;
+  font-size: 1.2rem;
+}
+
+.enlace {
+  background-color: white;
+  padding: 14px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: background 0.3s, transform 0.3s;
+  font-size: 0.95rem;
+}
+
+.enlace:hover {
+  background-color: #e6f3ff;
+  transform: scale(1.01);
+}
+
+/* Animación básica */
+.animada {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+  .main-content {
+    padding-left: 0;
+  }
+
+  .dashboard {
+    padding: 20px;
+  }
+
+  .tarjetas {
+    grid-template-columns: 1fr;
+  }
+}

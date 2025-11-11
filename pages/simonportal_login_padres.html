@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login Padres - Simón Portal</title>
+  <link rel="stylesheet" href="../css/simonportal_login_padres.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-box">
+      <!-- ✅ Imagen actualizada -->
+      <img src="../assets/images/escuela/padres.png" alt="Padres de familia" class="login-icon">
+      <h2>Ingreso - Padres de Familia</h2>
+
+      <form onsubmit="return loginPadres(event)">
+        <input type="text" id="dniHijo" placeholder="DNI del hijo" required />
+        <input type="text" id="usuarioPadre" placeholder="DNI del padre/madre" required />
+        
+        <div class="password-container">
+          <input type="password" id="clavePadre" placeholder="Contraseña" required />
+          <button type="button" class="ver-password" onclick="togglePassword()">👁</button>
+        </div>
+
+        <div class="forgot-password">
+          <a href="#" onclick="mostrarRecuperacion()">¿Olvidaste tu contraseña?</a>
+        </div>
+
+        <button type="submit">Ingresar</button>
+        <p id="errorPadres" class="error-text"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal recuperación -->
+  <div id="modal-recuperacion" class="modal" style="display: none;">
+    <div class="modal-contenido">
+      <span class="cerrar" onclick="cerrarModal()">&times;</span>
+      <h3>Recuperar contraseña</h3>
+      <p>Ingresa tu correo institucional para restablecer la contraseña.</p>
+      <input type="email" id="correo-recuperacion" placeholder="Ej: padre@colegio.edu.pe" />
+      <button onclick="enviarRecuperacion()">Enviar</button>
+      <p id="mensaje-recuperacion"></p>
+    </div>
+  </div>
+
+  <!-- Firebase Modular SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+    import { getDatabase, ref, child, get } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDIs08ZtL7LrXE_3C9Dvi6JB1iKZiWmBtc",
+      authDomain: "simonlogin-adc88.firebaseapp.com",
+      projectId: "simonlogin-adc88",
+      storageBucket: "simonlogin-adc88.appspot.com",
+      messagingSenderId: "710267399203",
+      appId: "1:710267399203:web:aeb21b42c8828ec1219596",
+      databaseURL: "https://simonlogin-adc88-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Función login para padres
+    window.loginPadres = async function (event) {
+      event.preventDefault();
+
+      const dniHijo = document.getElementById("dniHijo").value.trim();
+      const dniPadre = document.getElementById("usuarioPadre").value.trim();
+      const clave = document.getElementById("clavePadre").value;
+      const mensaje = document.getElementById("errorPadres");
+
+      mensaje.textContent = "";
+
+      if (!dniHijo || !dniPadre || !clave) {
+        mensaje.textContent = "Completa todos los campos.";
+        return false;
+      }
+
+      try {
+        const path = `usuarios/padre/${dniHijo}/${dniPadre}`;
+        const snapshot = await get(child(ref(db), path));
+
+        if (!snapshot.exists()) {
+          mensaje.textContent = "DNI del padre/madre o hijo no registrado.";
+          return;
+        }
+
+        const data = snapshot.val();
+
+        if (data.password !== clave) {
+          mensaje.textContent = "Contraseña incorrecta.";
+          return;
+        }
+
+        if (data.activo === false) {
+          mensaje.textContent = "Este usuario está inactivo.";
+          return;
+        }
+
+        // Acceso correcto
+        localStorage.setItem("dniPadre", dniPadre);
+        localStorage.setItem("dniHijo", dniHijo);
+        window.location.href = "simonportal_padres.html";
+
+      } catch (error) {
+        console.error("Error de conexión:", error);
+        mensaje.textContent = "Error de conexión con la base de datos.";
+      }
+
+      return false;
+    };
+
+    // Mostrar/Ocultar contraseña
+    window.togglePassword = function () {
+      const passInput = document.getElementById("clavePadre");
+      passInput.type = passInput.type === "password" ? "text" : "password";
+    };
+
+    // Mostrar modal
+    window.mostrarRecuperacion = function () {
+      document.getElementById("modal-recuperacion").style.display = "block";
+    };
+
+    // Cerrar modal
+    window.cerrarModal = function () {
+      document.getElementById("modal-recuperacion").style.display = "none";
+    };
+
+    // Simulación de recuperación
+    window.enviarRecuperacion = function () {
+      const correo = document.getElementById("correo-recuperacion").value.trim();
+      const mensaje = document.getElementById("mensaje-recuperacion");
+
+      if (!correo || !correo.includes("@")) {
+        mensaje.textContent = "Por favor, ingresa un correo válido.";
+        return;
+      }
+
+      mensaje.textContent = "Se ha enviado un enlace de recuperación al correo.";
+
+      setTimeout(() => {
+        cerrarModal();
+        mensaje.textContent = "";
+        document.getElementById("correo-recuperacion").value = "";
+      }, 3000);
+    };
+  </script>
+</body>
+</html>

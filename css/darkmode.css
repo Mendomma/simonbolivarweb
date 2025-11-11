@@ -1,0 +1,195 @@
+/* ==========================================================
+🌙 DARK MODE GLOBAL - SIMÓN PORTAL
+Versión optimizada para todos los módulos (Docente, Estudiante, Admin)
+========================================================== */
+
+/* ---------- VARIABLES GLOBALES ---------- */
+:root {
+  --color-bg-dark: #12121f;
+  --color-surface-dark: #1f1f2f;
+  --color-panel-dark: #2b2b3c;
+  --color-text-dark: #e0e0e0;
+  --color-border-dark: #444;
+  --color-accent: #8c52ff; /* Morado institucional */
+  --color-accent-light: #a875ff;
+  --color-secondary: #00bcd4;
+  --color-success: #4caf50;
+  --color-error: #f44336;
+}
+
+/* ---------- TRANSICIÓN SUAVE ---------- */
+body,
+header,
+.sidebar,
+.main-content,
+section,
+button,
+input,
+textarea,
+select,
+.card {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* ---------- BASE ---------- */
+body.dark-mode {
+  background: var(--color-bg-dark);
+  color: var(--color-text-dark);
+}
+
+/* ---------- HEADER Y SIDEBAR ---------- */
+body.dark-mode header,
+body.dark-mode .sidebar {
+  background-color: var(--color-surface-dark);
+  color: var(--color-text-dark);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-mode .sidebar a {
+  color: #b0b0ff;
+  transition: color 0.2s ease;
+}
+
+body.dark-mode .sidebar a:hover {
+  color: var(--color-accent-light);
+}
+
+/* ---------- CONTENIDO PRINCIPAL ---------- */
+body.dark-mode .main-content,
+body.dark-mode section {
+  background-color: var(--color-surface-dark);
+  color: var(--color-text-dark);
+}
+
+body.dark-mode section h1,
+body.dark-mode section h2,
+body.dark-mode section h3 {
+  color: var(--color-accent);
+  border-left: 4px solid var(--color-secondary);
+  padding-left: 8px;
+}
+
+/* ---------- FORMULARIOS ---------- */
+body.dark-mode input,
+body.dark-mode textarea,
+body.dark-mode select {
+  background-color: var(--color-panel-dark);
+  border-color: var(--color-border-dark);
+  color: #f0f0f0;
+  border-radius: 6px;
+}
+
+body.dark-mode input:focus,
+body.dark-mode textarea:focus,
+body.dark-mode select:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 8px rgba(140, 82, 255, 0.4);
+  outline: none;
+}
+
+/* ---------- BOTONES ---------- */
+body.dark-mode button,
+body.dark-mode .btn {
+  background-color: var(--color-accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+body.dark-mode button:hover,
+body.dark-mode .btn:hover {
+  background-color: var(--color-accent-light);
+  transform: scale(1.03);
+}
+
+/* ---------- TARJETAS, TABLAS Y PANEL ---------- */
+body.dark-mode .card,
+body.dark-mode .panel,
+body.dark-mode table {
+  background-color: var(--color-panel-dark);
+  color: var(--color-text-dark);
+  border: 1px solid var(--color-border-dark);
+}
+
+body.dark-mode table th {
+  background-color: #292943;
+  color: var(--color-accent-light);
+}
+
+body.dark-mode table tr:nth-child(even) {
+  background-color: #23233a;
+}
+
+/* ---------- VENTANAS MODALES ---------- */
+body.dark-mode .modal {
+  background-color: rgba(18, 18, 31, 0.95);
+  color: var(--color-text-dark);
+  border: 1px solid var(--color-border-dark);
+  backdrop-filter: blur(4px);
+}
+
+/* ---------- FOOTER ---------- */
+body.dark-mode .footer-global {
+  background-color: #10101a;
+  border-top: 1px solid #222;
+  color: #bdbdbd;
+}
+
+body.dark-mode .footer-global ul li a {
+  color: var(--color-secondary);
+  transition: color 0.3s ease;
+}
+
+body.dark-mode .footer-global ul li a:hover {
+  color: var(--color-accent-light);
+}
+
+/* ---------- JUEGOS Y CARDS EDUCATIVOS ---------- */
+body.dark-mode .juego-card {
+  background-color: var(--color-panel-dark);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+}
+
+body.dark-mode .juego-card h3 {
+  color: var(--color-accent-light);
+}
+
+body.dark-mode .btn-jugar {
+  background-color: var(--color-secondary);
+}
+
+body.dark-mode .btn-jugar:hover {
+  background-color: #00a1bb;
+}
+
+/* ---------- ELEMENTOS ESPECIALES DE IA ---------- */
+body.dark-mode .ia-respuesta,
+body.dark-mode .ia-panel {
+  background-color: #1c1c2b;
+  border-left: 4px solid var(--color-accent);
+  color: #f5f5f5;
+  box-shadow: 0 0 12px rgba(140, 82, 255, 0.3);
+  border-radius: 10px;
+}
+
+/* ---------- ALERTAS Y TOASTS ---------- */
+body.dark-mode .toast {
+  background-color: #28284a !important;
+  color: #fff !important;
+  border-left: 5px solid var(--color-accent);
+}
+
+/* ---------- SCROLLBAR PERSONALIZADO ---------- */
+body.dark-mode ::-webkit-scrollbar {
+  width: 8px;
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb {
+  background: var(--color-accent);
+  border-radius: 8px;
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent-light);
+}

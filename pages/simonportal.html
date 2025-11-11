@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simón Portal - I.E. 31508 Simón Bolívar</title>
+
+  <!-- Estilos principales -->
+  <link rel="stylesheet" href="../css/simonportal.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase y Configuración -->
+  <script type="module" src="../js/core/firebase-config.js"></script>
+
+  <!-- Servicios principales -->
+  <script type="module" src="../js/core/auth.js"></script>
+  <script type="module" src="../js/core/utils.js"></script>
+  <script type="module" src="../js/services/ai-service.js"></script>
+</head>
+<body>
+  <div class="portal-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="../assets/images/logo.png" alt="Logo del colegio" />
+      </div>
+      <nav>
+        <ul>
+          <li><a href="../index.html">Inicio</a></li>
+          <li><a href="colegio.html">El Colegio</a></li>
+          <li><a href="noticias.html">Noticias</a></li>
+          <li><a href="aula.html">Aula Virtual</a></li>
+          <li><a href="juegos.html">Juegos</a></li>
+          <li><a href="servicios.html">Servicios</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        &copy; 2025 I.E. 31508 Simón Bolívar
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <div class="portal-content">
+      <header class="portal-header">
+        <img src="../assets/images/logo1.png" alt="Logo del Colegio" class="portal-logo">
+        <h1>Simón Portal</h1>
+        <p>Seleccione su perfil para continuar</p>
+      </header>
+
+      <main class="portal-main">
+        <div class="user-options">
+          <a href="simonportal_login_admin.html" class="user-card" data-role="administrativo">
+            <img src="../assets/images/escuela/administrativos.png" alt="Administrativo">
+            <span>Personal Administrativo</span>
+          </a>
+          <a href="simonportal_login_docentes.html" class="user-card" data-role="docente">
+            <img src="../assets/images/escuela/profesores.png" alt="Docentes">
+            <span>Docentes</span>
+          </a>
+          <a href="simonportal_login_padres.html" class="user-card" data-role="padre">
+            <img src="../assets/images/escuela/padres.png" alt="Padres de Familia">
+            <span>Padres de Familia</span>
+          </a>
+        </div>
+      </main>
+
+      <footer class="portal-footer">
+        &copy; 2025 I.E. 31508 Simón Bolívar - Todos los derechos reservados.
+      </footer>
+    </div>
+
+  </div>
+
+  <!-- Script para manejar selección de rol (sin romper tus rutas actuales) -->
+  <script type="module">
+    import { registrarAcceso } from "../js/core/utils.js";
+
+    document.querySelectorAll(".user-card").forEach(card => {
+      card.addEventListener("click", (e) => {
+        const rol = card.dataset.role;
+        registrarAcceso(rol); // Guarda temporalmente el rol elegido
+      });
+    });
+  </script>
+</body>
+</html>
